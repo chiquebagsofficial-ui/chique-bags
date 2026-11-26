@@ -31,6 +31,8 @@ export interface MailInput {
  * With no SMTP credentials (local development) the email is printed to the server log.
  */
 export async function sendMail({ to, subject, html, replyTo }: MailInput): Promise<boolean> {
+  // A guest may order without giving an email: there is nobody to write to.
+  if (!to || !to.trim()) return false;
   const t = getTransporter();
   if (!t) {
     const text = html.replace(/<style[\s\S]*?<\/style>/g, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();

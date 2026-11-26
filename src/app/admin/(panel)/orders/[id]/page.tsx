@@ -87,7 +87,7 @@ export default async function AdminOrderDetail({ params }: { params: Promise<{ i
           <section className="card space-y-1 p-6 text-sm">
             <h2 className="mb-2 font-serif text-lg font-semibold">Customer</h2>
             <p className="font-medium">{order.customerName}</p>
-            <p className="text-muted">{order.customerEmail}</p>
+            <p className="text-muted">{order.customerEmail || "No email given"}</p>
             <p className="text-muted">{order.customerPhone}</p>
           </section>
           <section className="card p-6 text-sm">

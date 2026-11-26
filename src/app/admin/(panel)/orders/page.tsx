@@ -39,7 +39,7 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
         {orders.map((o) => (
           <tr key={o.id} className="hover:bg-cream">
             <Td><Link href={`/admin/orders/${o.id}`} className="font-semibold hover:text-rose">{o.orderNumber}</Link>{o.needsAttention && <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-[0.65rem] font-bold text-amber-800">ATTENTION</span>}</Td>
-            <Td>{o.customerName}<br /><span className="text-xs text-muted">{o.customerEmail}</span></Td>
+            <Td>{o.customerName}<br /><span className="text-xs text-muted">{o.customerEmail || "no email"}</span></Td>
             <Td className="text-muted">{formatDate(o.createdAt)}</Td>
             <Td>{o.items.reduce((n, i) => n + i.quantity, 0)}</Td>
             <Td className="text-xs">{o.paymentStatus.toLowerCase().replace("_", " ")}</Td>

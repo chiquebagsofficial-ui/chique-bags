@@ -46,7 +46,7 @@ export async function payWithRazorpay(
     name: "Chique Bags",
     description: `Order ${s.orderNumber}`,
     order_id: s.razorpayOrderId,
-    prefill: s.prefill,
+    prefill: s.prefill ? { ...s.prefill, email: s.prefill.email || undefined } : undefined,
     notes: { order: s.orderNumber },
     theme: { color: "#b08d57" },
     // If the payment has to leave this page (a bank's secure page, a UPI app), Razorpay posts the result here.

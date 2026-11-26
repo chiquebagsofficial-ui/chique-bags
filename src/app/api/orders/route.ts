@@ -10,7 +10,7 @@ import { addressSchema, cartSchema, emailSchema } from "@/lib/validations";
 export const dynamic = "force-dynamic";
 
 const schema = z.object({
-  email: emailSchema.optional(), // a guest's contact email; a signed-in customer's own email is used instead
+  email: emailSchema.or(z.literal("")).optional(), // a guest's email (optional); a signed-in customer's own email is used instead
   items: cartSchema,
   address: addressSchema,
   couponCode: z.string().trim().max(40).nullish(),
@@ -20,16 +20,16 @@ const schema = z.object({
 });
 
 // Anyone can order. A signed-in customer (including one who verified their email with a code at checkout) orders on
-// their account; otherwise it is a guest order tied to the email typed at checkout. The order gets a private link
-// token so the guest can come back to it, and it joins their account if they later verify that email.
+// their account; otherwise it is a guest order. A guest's email is optional: with one, the confirmation and updates are
+// emailed and the order joins their account if they later verify it; without one they are reached on the phone number
+// in the delivery address. Every order gets a private link token so the guest can come back to it.
 export async function POST(req: Request) {
   const user = await getSessionUser();
   const parsed = await parseBody(req, schema);
   if ("error" in parsed) return parsed.error;
   const { email, items, address, couponCode, expectedTotal, giftBox, giftNote } = parsed.data;
 
-  const contactEmail = user?.email ?? email;
-  if (!contactEmail) return fail("Please enter your email address so we can send your order confirmation.", 400, { code: "EMAIL_REQUIRED" });
+  const contactEmail = user?.email ?? email ?? "";
 
   const limited = await limit(req, "checkout", 12, 10 * 60_000, user?.id ?? "");
   if (limited) return limited;

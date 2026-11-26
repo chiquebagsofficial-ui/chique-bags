@@ -57,8 +57,9 @@ export default function CheckoutClient({ user, addresses, gift, onlineAvailable,
   // The cart is priced again when the customer signs in, because some coupons only work for a signed-in account.
   const { data, error } = usePricing(cart.items, coupon, cart.ready, giftBox, user?.id);
 
-  // The email is needed for the order confirmation. Verifying it with a 6-digit code is optional: it signs the customer
-  // in (creating their account if they are new) so they can use coupons and track the order; otherwise they order as a guest.
+  // The email is optional. With one, the order confirmation and updates are emailed. Verifying it with a 6-digit code is
+  // a further option: it signs the customer in (creating their account if they are new) so they can use coupons and track
+  // the order; otherwise they order as a guest.
   const [email, setEmail] = useState(user?.email ?? "");
   const emailLooksOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
   // `forEmail` is the address the code was sent to.
@@ -66,7 +67,8 @@ export default function CheckoutClient({ user, addresses, gift, onlineAvailable,
     step: "idle", code: "", forEmail: "", cooldown: 0, error: null,
   });
   const normEmail = email.trim().toLowerCase();
-  const emailOk = Boolean(user) || emailLooksOk;
+  // Fine when signed in, left empty, or a valid address; only a half-typed address blocks the order.
+  const emailOk = Boolean(user) || normEmail === "" || emailLooksOk;
 
   useEffect(() => {
     if (otp.cooldown <= 0) return;
@@ -201,7 +203,7 @@ export default function CheckoutClient({ user, addresses, gift, onlineAvailable,
     }
 
     const { res, body } = await post("/api/orders", {
-      email: user ? undefined : email.trim(),
+      email: user ? undefined : email.trim() || undefined,
       items: cart.items.map((i) => ({ variantId: i.variantId, quantity: i.quantity })),
       address,
       couponCode: data?.couponCode ?? null,
@@ -260,7 +262,7 @@ export default function CheckoutClient({ user, addresses, gift, onlineAvailable,
             ) : (
               <div className="space-y-3">
                 <div>
-                  <label className="label" htmlFor="c-email">Email (for your order confirmation)</label>
+                  <label className="label" htmlFor="c-email">Email (optional)</label>
                   <div className="flex gap-2">
                     <input id="c-email" type="email" inputMode="email" autoComplete="email" className="input min-w-0 flex-1" placeholder="you@example.com" value={email} onChange={(e) => onEmailChange(e.target.value)} aria-describedby="c-email-help" />
                     <button type="button" className="btn btn-line shrink-0 !px-4" disabled={!emailLooksOk || otp.step === "sending" || otp.step === "checking" || otp.step === "signedin" || otp.cooldown > 0} onClick={sendCode}>
@@ -289,7 +291,7 @@ export default function CheckoutClient({ user, addresses, gift, onlineAvailable,
                       <p id="c-email-help" className="text-xs text-muted">The code is valid for 10 minutes. Check your spam folder if you don&apos;t see it.</p>
                     </div>
                   ) : (
-                    <p id="c-email-help" className="mt-2 text-xs text-muted">Your order confirmation is sent here. Verifying is optional: tap Verify email and enter the code we send to create your account (no password needed), use coupons and track your order. Or just continue as a guest.</p>
+                    <p id="c-email-help" className="mt-2 text-xs text-muted">Add your email to get the order confirmation and updates. You can also tap Verify email and enter the code we send to create your account (no password needed), use coupons and track your order. Or just continue as a guest, even without an email.</p>
                   )}
                   {otp.error && <p role="alert" className="mt-2 text-xs font-medium text-berry">{otp.error}</p>}
                 </div>
@@ -394,7 +396,7 @@ export default function CheckoutClient({ user, addresses, gift, onlineAvailable,
           <button className="btn btn-dark btn-block !py-4" disabled={!ready || busy} onClick={placeOrder}>
             <Lock size={15} /> {busy ? "Please wait…" : `Pay ${data ? formatINR(data.total) : ""}`}
           </button>
-          {!user && !emailOk && <p className="text-center text-xs text-muted">Enter your email above to continue.</p>}
+          {!user && !emailOk && <p className="text-center text-xs text-muted">Enter a valid email address above, or clear the field to continue without one.</p>}
           <p className="text-center text-xs text-muted">By placing your order you agree to our <Link href="/terms" className="underline">terms</Link> and <Link href="/returns" className="underline">exchange policy</Link>.</p>
         </aside>
       </div>

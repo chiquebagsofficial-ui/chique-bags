@@ -27,7 +27,9 @@ export default async function OrderSuccessPage({ searchParams }: { searchParams:
       <p className="mt-3 text-muted">
         {order.needsAttention
           ? "We've received your payment but one item sold out at the same moment. We'll contact you shortly to sort it out."
-          : `Your order ${order.orderNumber} is confirmed. A confirmation has been emailed to ${order.customerEmail}.`}
+          : order.customerEmail
+            ? `Your order ${order.orderNumber} is confirmed. A confirmation has been emailed to ${order.customerEmail}.`
+            : `Your order ${order.orderNumber} is confirmed. You didn't give an email, so we can't send updates by email: please note your order number and message us on WhatsApp or from the contact page if you need to check on it.`}
       </p>
 
       <div className="card mt-10 p-6 text-left">
@@ -49,10 +51,10 @@ export default async function OrderSuccessPage({ searchParams }: { searchParams:
       </div>
 
       <div className="mt-8 flex flex-wrap justify-center gap-3">
-        <Link href={orderPath(order)} className="btn btn-dark">{guest ? "Create an account to track it" : "View order"}</Link>
+        {(!guest || order.customerEmail) && <Link href={orderPath(order)} className="btn btn-dark">{guest ? "Create an account to track it" : "View order"}</Link>}
         <Link href="/shop" className="btn btn-line">Continue shopping</Link>
       </div>
-      {guest && (
+      {guest && order.customerEmail && (
         <div className="card mt-10 p-6 text-left">
           <h2 className="font-serif text-xl font-semibold">Track this order from your account</h2>
           <p className="mt-1 text-sm text-muted">

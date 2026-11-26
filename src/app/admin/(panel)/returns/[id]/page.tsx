@@ -61,7 +61,7 @@ export default async function AdminReturnDetail({ params }: { params: Promise<{ 
             <h2 className="mb-2 font-serif text-lg font-semibold">Order</h2>
             <p><Link href={`/admin/orders/${r.order.id}`} className="font-semibold underline">{r.order.orderNumber}</Link></p>
             <p>{r.order.customerName}</p>
-            <p className="text-muted">{r.order.customerEmail} · {r.order.customerPhone}</p>
+            <p className="text-muted">{r.order.customerEmail || "no email"} · {r.order.customerPhone}</p>
             <p className="pt-2">Order total <strong>{formatINR(r.order.total)}</strong></p>
             <p>Already refunded <strong>{formatINR(r.order.refundedAmount)}</strong></p>
             {r.order.razorpayPaymentId && <p className="break-all text-xs text-muted">Payment ID: {r.order.razorpayPaymentId}</p>}

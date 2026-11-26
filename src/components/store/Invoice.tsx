@@ -45,7 +45,7 @@ export default function Invoice({
       </div>
 
       <div className="grid gap-6 py-6 sm:grid-cols-2">
-        <div><p className="eyebrow mb-1">Billed to</p><p className="leading-relaxed">{order.customerName}<br />{order.customerEmail}<br />{order.customerPhone}</p></div>
+        <div><p className="eyebrow mb-1">Billed to</p><p className="leading-relaxed">{order.customerName}<br />{order.customerEmail && <>{order.customerEmail}<br /></>}{order.customerPhone}</p></div>
         <div><p className="eyebrow mb-1">Shipped to</p><p className="leading-relaxed">{a.name}<br />{a.line1}{a.line2 && `, ${a.line2}`}<br />{a.city}, {a.state} {a.pincode}</p></div>
       </div>
 

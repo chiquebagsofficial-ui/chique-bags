@@ -149,7 +149,7 @@ export async function sendOwnerNewOrder(order: OrderWithItems) {
     subject: `New order ${order.orderNumber} (${formatINR(order.total)})`,
     html: layout(
       "You have a new order",
-      p(`<strong>${e(order.customerName)}</strong> (${e(order.customerEmail)}, ${e(order.customerPhone)}) placed order <strong>${e(order.orderNumber)}</strong>, paid online.`) +
+      p(`<strong>${e(order.customerName)}</strong> (${e(order.customerEmail || "no email given")}, ${e(order.customerPhone)}) placed order <strong>${e(order.orderNumber)}</strong>, paid online.`) +
         itemsTable(order) +
         addressBlock(order) +
         giftBlock(order) +

@@ -199,7 +199,7 @@ async function redeemCoupon(tx: Tx, order: Order) {
 export interface CreateOrderInput {
   userId?: string | null; // empty for a guest
   name: string;
-  email: string;
+  email: string; // empty when a guest chose not to give one
   phone: string;
   address: AddressInput;
   items: CartLineInput[];
@@ -302,7 +302,7 @@ export async function createOrder(input: CreateOrderInput): Promise<CreateOrderR
   let simulated = false;
   if (rp) {
     try {
-      const rpOrder = await rp.orders.create({ amount: amountPaise, currency: "INR", receipt: order.orderNumber, notes: { order: order.orderNumber, customer: input.email } });
+      const rpOrder = await rp.orders.create({ amount: amountPaise, currency: "INR", receipt: order.orderNumber, notes: { order: order.orderNumber, customer: input.email || input.phone } });
       razorpayOrderId = rpOrder.id;
     } catch (err) {
       console.error("Razorpay order creation failed", err);

@@ -13,7 +13,8 @@ export function newAccessToken(): string {
  */
 export function orderPath(o: { id: string; userId: string | null; customerEmail: string }): string {
   if (o.userId) return `/account/orders/${o.id}`;
-  return `/signup?email=${encodeURIComponent(o.customerEmail)}&next=${encodeURIComponent("/account/orders")}`;
+  const email = o.customerEmail ? `email=${encodeURIComponent(o.customerEmail)}&` : "";
+  return `/signup?${email}next=${encodeURIComponent("/account/orders")}`;
 }
 
 /** The query string that lets a guest back into their own order (empty for signed-in customers). */
