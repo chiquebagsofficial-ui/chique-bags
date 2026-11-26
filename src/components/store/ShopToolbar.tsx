@@ -10,7 +10,7 @@ export default function ShopToolbar({ total, sorts }: { total: number; sorts: { 
   const pathname = usePathname();
   const sp = useSearchParams();
   const q = sp.get("q") ?? "";
-  const sort = sp.get("sort") ?? "newest";
+  const sort = sp.get("sort") ?? "featured";
   const [text, setText] = useState(q);
   useEffect(() => setText(q), [q]);
 
@@ -40,7 +40,7 @@ export default function ShopToolbar({ total, sorts }: { total: number; sorts: { 
 
       <label className="flex items-center gap-2 text-sm">
         <span className="text-muted">Sort by</span>
-        <select value={sort} onChange={(e) => go({ sort: e.target.value === "newest" ? null : e.target.value })} className="input !w-auto !py-2.5 pr-8 text-sm">
+        <select value={sort} onChange={(e) => go({ sort: e.target.value === "featured" ? null : e.target.value })} className="input !w-auto !py-2.5 pr-8 text-sm">
           {sorts.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
         </select>
       </label>

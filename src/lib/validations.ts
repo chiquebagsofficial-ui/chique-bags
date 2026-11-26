@@ -54,6 +54,7 @@ export const productSchema = z.object({
   isBestSeller: z.boolean(),
   isFeatured: z.boolean(),
   isActive: z.boolean(),
+  sortOrder: z.number().int().min(0, "Display order can't be negative").max(9999, "Display order can be up to 9999").optional(), // left out = keep the current order (new products get 100)
   variants: z
     .array(
       z.object({

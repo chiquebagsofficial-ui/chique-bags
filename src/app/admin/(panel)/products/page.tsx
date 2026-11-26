@@ -1,7 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Plus } from "lucide-react";
+import ProductOrderCell from "@/components/admin/ProductOrderCell";
 import ProductRowActions from "@/components/admin/ProductRowActions";
+import { DISPLAY_ORDER } from "@/lib/catalog";
 import { PageHead, Pager, Table, Td } from "@/components/admin/ui";
 import { prisma } from "@/lib/db";
 import { coverPhoto } from "@/lib/product-images";
@@ -17,19 +19,20 @@ export default async function AdminProducts({ searchParams }: { searchParams: Pr
   const where = q ? { OR: [{ name: { contains: q, mode: "insensitive" as const } }, { category: { name: { contains: q, mode: "insensitive" as const } } }] } : {};
   const [total, products] = await Promise.all([
     prisma.product.count({ where }),
-    prisma.product.findMany({ where, include: { category: true, variants: true }, orderBy: { createdAt: "desc" }, skip: (page - 1) * PAGE, take: PAGE }),
+    prisma.product.findMany({ where, include: { category: true, variants: true }, orderBy: DISPLAY_ORDER, skip: (page - 1) * PAGE, take: PAGE }),
   ]);
 
   return (
     <>
       <PageHead title="Products" subtitle={`${total} product${total === 1 ? "" : "s"}`} action={<Link href="/admin/products/new" className="btn btn-dark btn-sm"><Plus size={15} /> Add product</Link>} />
       <form className="mb-5 max-w-sm"><input name="q" defaultValue={q} placeholder="Search products or categories" className="input" aria-label="Search products" /></form>
-      <Table head={["Product", "Category", "Price", "Stock", "Status", ""]} empty={products.length === 0 ? "No products found." : undefined}>
+      <Table head={["Order", "Product", "Category", "Price", "Stock", "Status", ""]} empty={products.length === 0 ? "No products found." : undefined}>
         {products.map((pr) => {
           const stock = pr.variants.reduce((n, v) => n + v.stock, 0);
           const cover = coverPhoto(pr);
           return (
             <tr key={pr.id} className="hover:bg-cream">
+              <Td><ProductOrderCell id={pr.id} value={pr.sortOrder} /></Td>
               <Td>
                 <div className="flex items-center gap-3">
                   <span className="relative h-14 w-11 shrink-0 overflow-hidden rounded-sm bg-cream">{cover && <Image src={cover} alt="" fill sizes="44px" className="object-cover" />}</span>

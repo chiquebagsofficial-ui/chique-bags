@@ -5,7 +5,7 @@ import { X } from "lucide-react";
 import ProductCard from "@/components/store/ProductCard";
 import ShopFilters from "@/components/store/ShopFilters";
 import ShopToolbar from "@/components/store/ShopToolbar";
-import { cardInclude, getColourIndex, getNavCategories, SORTS, toCard, type SortKey } from "@/lib/catalog";
+import { cardInclude, DEFAULT_SORT, getColourIndex, getNavCategories, SORTS, toCard, type SortKey } from "@/lib/catalog";
 import { COLOUR_FAMILIES, COLOUR_KEYS, colourFamily } from "@/lib/colours";
 import { prisma } from "@/lib/db";
 import { formatINR } from "@/lib/utils";
@@ -31,7 +31,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   const sp = await searchParams;
   const categorySlug = one(sp.category);
   const q = one(sp.q)?.trim().slice(0, 60) || "";
-  const sort = (one(sp.sort) && one(sp.sort)! in SORTS ? one(sp.sort) : "newest") as SortKey;
+  const sort = (one(sp.sort) && one(sp.sort)! in SORTS ? one(sp.sort) : DEFAULT_SORT) as SortKey;
   const min = Number(one(sp.min)) || 0;
   const max = Number(one(sp.max)) || 0;
   const inStock = one(sp.stock) === "1";
@@ -102,7 +102,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
 
   const href = (patch: Record<string, string | number | null>) => {
     const params = new URLSearchParams();
-    const base: Record<string, string | number | null> = { category: categorySlug ?? null, q: q || null, sort: sort === "newest" ? null : sort, min: min || null, max: max || null, colour: colours.length ? colours.join(",") : null, stock: inStock ? 1 : null, sale: onSale ? 1 : null, page: null };
+    const base: Record<string, string | number | null> = { category: categorySlug ?? null, q: q || null, sort: sort === DEFAULT_SORT ? null : sort, min: min || null, max: max || null, colour: colours.length ? colours.join(",") : null, stock: inStock ? 1 : null, sale: onSale ? 1 : null, page: null };
     for (const [k, v] of Object.entries({ ...base, ...patch })) if (v !== null && v !== "" && v !== undefined) params.set(k, String(v));
     const s = params.toString();
     return s ? `/shop?${s}` : "/shop";

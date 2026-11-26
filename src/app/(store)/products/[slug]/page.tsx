@@ -46,7 +46,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
   const [settings, user, related] = await Promise.all([
     getSettings(),
     getSessionUser(),
-    prisma.product.findMany({ where: { isActive: true, categoryId: product.categoryId, id: { not: product.id } }, include: cardInclude, take: 4, orderBy: { isBestSeller: "desc" } }),
+    prisma.product.findMany({ where: { isActive: true, categoryId: product.categoryId, id: { not: product.id } }, include: cardInclude, take: 4, orderBy: [{ isBestSeller: "desc" }, { sortOrder: "asc" }] }),
   ]);
   const canReview = user
     ? (await prisma.orderItem.count({ where: { productId: product.id, order: { userId: user.id, status: "DELIVERED" } } })) > 0

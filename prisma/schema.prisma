@@ -153,6 +153,7 @@ model Product {
   isBestSeller     Boolean  @default(false)
   isFeatured       Boolean  @default(false)
   isActive         Boolean  @default(true)
+  sortOrder        Int      @default(100) // display order in the shop: lower shows first, ties show the newest first
   rating           Float    @default(0)
   reviewCount      Int      @default(0)
   createdAt        DateTime @default(now())
@@ -166,6 +167,7 @@ model Product {
 
   @@index([categoryId])
   @@index([isActive, createdAt])
+  @@index([isActive, sortOrder, createdAt])
   @@map("products")
 }
 

@@ -6,7 +6,7 @@ import HeroBanners from "@/components/store/HeroBanners";
 import ProductCard from "@/components/store/ProductCard";
 import ReelsSection from "@/components/store/ReelsSection";
 import Testimonials from "@/components/store/Testimonials";
-import { getCards, getNavCategories } from "@/lib/catalog";
+import { DISPLAY_ORDER, getCards, getNavCategories } from "@/lib/catalog";
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/db";
 import { getSettings } from "@/lib/settings";
@@ -35,7 +35,7 @@ export default async function HomePage() {
     getSettings(),
     getNavCategories(),
     getActiveBanners(),
-    getCards({ isBestSeller: true }, 4, { createdAt: "desc" }),
+    getCards({ isBestSeller: true }, 4, DISPLAY_ORDER),
     getCards({}, 4, { createdAt: "desc" }),
   ]);
 

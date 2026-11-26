@@ -24,12 +24,13 @@ export interface ProductFormValues {
   isBestSeller: boolean;
   isFeatured: boolean;
   isActive: boolean;
+  sortOrder: number | "";
   variants: { id?: string; name: string; hex: string; stock: number | ""; images: string[] }[];
 }
 
 export const EMPTY_PRODUCT: ProductFormValues = {
   name: "", categoryId: "", price: "", originalPrice: "", shortDescription: "", description: "", images: [], features: "", tags: "",
-  material: "", dimensions: "", careInstructions: "", isNew: true, isBestSeller: false, isFeatured: false, isActive: true,
+  material: "", dimensions: "", careInstructions: "", isNew: true, isBestSeller: false, isFeatured: false, isActive: true, sortOrder: 100,
   variants: [{ name: "", hex: "#222222", stock: 10, images: [] }],
 };
 
@@ -97,6 +98,7 @@ export default function ProductForm({ initial, categories }: { initial: ProductF
       dimensions: v.dimensions || null,
       careInstructions: v.careInstructions || null,
       isNew: v.isNew, isBestSeller: v.isBestSeller, isFeatured: v.isFeatured, isActive: v.isActive,
+      sortOrder: v.sortOrder === "" ? 100 : Number(v.sortOrder),
       variants: v.variants.map((x) => ({ id: x.id, name: x.name, hex: x.hex, stock: Number(x.stock) || 0, images: x.images })),
     };
     const res = await fetch(editing ? `/api/admin/products/${initial.id}` : "/api/admin/products", {
@@ -223,6 +225,11 @@ export default function ProductForm({ initial, categories }: { initial: ProductF
               <option value="">Choose…</option>
               {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
+          </div>
+          <div>
+            <label className="label" htmlFor="pf-order">Display order (lower shows first)</label>
+            <input id="pf-order" type="number" min={0} max={9999} className="input" value={v.sortOrder} onChange={(e) => setV({ ...v, sortOrder: e.target.value === "" ? "" : Number(e.target.value) })} aria-describedby="pf-order-help" />
+            <p id="pf-order-help" className="mt-1.5 text-xs text-muted">The shop lists bags from the lowest number up, for example 1 first, then 2, then 3. Bags with the same number show the newest first. You can also change this from the products list.</p>
           </div>
           {([["isActive", "Visible in the store"], ["isNew", "Show “New” badge"], ["isBestSeller", "Bestseller"], ["isFeatured", "Featured on homepage hero"]] as const).map(([k, label]) => (
             <label key={k} className="flex items-center gap-3 text-sm"><input type="checkbox" checked={v[k]} onChange={flag(k)} className="h-4 w-4 accent-[#241f1a]" /> {label}</label>

@@ -41,15 +41,17 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
   return ok();
 }
 
-// "Hide" / "show" toggle used from the product list.
+// Small changes made straight from the product list: hide / show, and the display order.
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const denied = await adminGuard();
   if (denied) return denied;
   refreshStore("catalog");
   const { id } = await params;
-  const parsed = await parseBody(req, z.object({ isActive: z.boolean() }));
+  const parsed = await parseBody(req, z.object({ isActive: z.boolean().optional(), sortOrder: z.number().int().min(0).max(9999).optional() }));
   if ("error" in parsed) return parsed.error;
-  await prisma.product.update({ where: { id }, data: { isActive: parsed.data.isActive } });
+  const { isActive, sortOrder } = parsed.data;
+  if (isActive === undefined && sortOrder === undefined) return fail("Nothing to change.", 400);
+  await prisma.product.update({ where: { id }, data: { ...(isActive !== undefined && { isActive }), ...(sortOrder !== undefined && { sortOrder }) } }).catch(() => null);
   return ok();
 }
 

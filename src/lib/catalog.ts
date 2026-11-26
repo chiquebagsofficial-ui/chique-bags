@@ -86,9 +86,14 @@ export const getColourIndex = unstable_cache(
   { tags: ["catalog"], revalidate: 30 }
 );
 
+/** The shop's own order: the "Display order" number set per product in Admin (lower first), newest first on ties. */
+export const DISPLAY_ORDER = [{ sortOrder: "asc" }, { createdAt: "desc" }] satisfies Prisma.ProductOrderByWithRelationInput[];
+export const DEFAULT_SORT = "featured";
+
 export const SORTS = {
+  featured: { label: "Featured", orderBy: DISPLAY_ORDER },
   newest: { label: "Newest", orderBy: { createdAt: "desc" } },
-  popular: { label: "Best sellers", orderBy: [{ isBestSeller: "desc" }, { createdAt: "desc" }] },
+  popular: { label: "Best sellers", orderBy: [{ isBestSeller: "desc" }, { sortOrder: "asc" }, { createdAt: "desc" }] },
   "price-asc": { label: "Price: low to high", orderBy: { price: "asc" } },
   "price-desc": { label: "Price: high to low", orderBy: { price: "desc" } },
 } as const satisfies Record<string, { label: string; orderBy: Prisma.ProductOrderByWithRelationInput | Prisma.ProductOrderByWithRelationInput[] }>;
