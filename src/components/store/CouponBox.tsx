@@ -29,7 +29,7 @@ export default function CouponBox({ applied, error, needsLogin = false, onApply,
       {error && (
         <p className="mt-2 text-xs font-medium text-berry">
           {error}
-          {needsLogin && <> <Link href="/login?next=/checkout" className="underline">Log in</Link> or <Link href="/signup?next=/checkout" className="underline">create an account</Link>.</>}
+          {needsLogin && <> Verify your email at checkout, or <Link href="/login?next=/checkout" className="underline">log in</Link> or <Link href="/signup?next=/checkout" className="underline">create an account</Link>.</>}
         </p>
       )}
     </div>

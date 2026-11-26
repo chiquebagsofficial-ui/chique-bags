@@ -5,11 +5,12 @@ import { createOrder } from "@/lib/checkout";
 import { prisma } from "@/lib/db";
 import { hasAutoName } from "@/lib/guest-account";
 import { getKeyId } from "@/lib/razorpay";
-import { addressSchema, cartSchema } from "@/lib/validations";
+import { addressSchema, cartSchema, emailSchema } from "@/lib/validations";
 
 export const dynamic = "force-dynamic";
 
 const schema = z.object({
+  email: emailSchema.optional(), // a guest's contact email; a signed-in customer's own email is used instead
   items: cartSchema,
   address: addressSchema,
   couponCode: z.string().trim().max(40).nullish(),
@@ -18,29 +19,30 @@ const schema = z.object({
   giftNote: z.string().trim().max(200, "Gift note can be up to 200 characters").nullish(),
 });
 
-// Ordering needs a signed-in customer. At checkout a new or returning customer signs in by verifying their email
-// with a code (which creates the account if needed), so there are no anonymous orders.
+// Anyone can order. A signed-in customer (including one who verified their email with a code at checkout) orders on
+// their account; otherwise it is a guest order tied to the email typed at checkout. The order gets a private link
+// token so the guest can come back to it, and it joins their account if they later verify that email.
 export async function POST(req: Request) {
   const user = await getSessionUser();
   const parsed = await parseBody(req, schema);
   if ("error" in parsed) return parsed.error;
-  const { items, address, couponCode, expectedTotal, giftBox, giftNote } = parsed.data;
+  const { email, items, address, couponCode, expectedTotal, giftBox, giftNote } = parsed.data;
 
-  if (!user) return fail("Please verify your email with the code we send you, then place your order.", 401, { code: "EMAIL_UNVERIFIED" });
-  const contactEmail = user.email;
+  const contactEmail = user?.email ?? email;
+  if (!contactEmail) return fail("Please enter your email address so we can send your order confirmation.", 400, { code: "EMAIL_REQUIRED" });
 
-  const limited = await limit(req, "checkout", 12, 10 * 60_000, user.id);
+  const limited = await limit(req, "checkout", 12, 10 * 60_000, user?.id ?? "");
   if (limited) return limited;
 
   // An account made at checkout starts with a name taken from the email: use the name on the address instead.
-  let customerName = user.name;
-  if (hasAutoName(user)) {
+  let customerName = user?.name ?? address.name;
+  if (user && hasAutoName(user)) {
     customerName = address.name;
     await prisma.user.update({ where: { id: user.id }, data: { name: address.name, ...(user.phone ? {} : { phone: address.phone }) } });
   }
 
   const result = await createOrder({
-    userId: user.id,
+    userId: user?.id ?? null,
     name: customerName,
     email: contactEmail,
     phone: address.phone,

@@ -140,8 +140,8 @@ export async function evaluateCoupon(
   if (coupon.expiresAt && coupon.expiresAt < new Date()) return { ok: false, error: "This coupon has expired." };
   if (coupon.usageLimit !== null && coupon.usedCount >= coupon.usageLimit) return { ok: false, error: "This coupon has been fully redeemed." };
   if (subtotal < coupon.minOrder) return { ok: false, error: `Add items worth ₹${coupon.minOrder.toLocaleString("en-IN")} or more to use this coupon.` };
-  // A "one use per customer" coupon (such as the first-order coupon) can only be enforced on an account, so guests must sign up first.
-  if (coupon.oncePerUser && !userId) return { ok: false, error: "Please log in or create an account to use this coupon.", loginRequired: true };
+  // A "one use per customer" coupon (such as the first-order coupon) can only be enforced on an account, so guests must verify their email (or log in) first.
+  if (coupon.oncePerUser && !userId) return { ok: false, error: "This coupon is for customers with a verified email.", loginRequired: true };
   if (coupon.oncePerUser && (userId || email)) {
     const who = [...(userId ? [{ userId }] : []), ...(email ? [{ email: { equals: email.trim().toLowerCase(), mode: "insensitive" as const } }] : [])];
     const used = await prisma.couponRedemption.count({ where: { couponId: coupon.id, OR: who } });
