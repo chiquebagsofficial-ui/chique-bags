@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { giftBoxPhoto } from "@/lib/gift";
 import { formatINR } from "@/lib/utils";
 
 const STEPS = [
@@ -8,13 +9,8 @@ const STEPS = [
   ["03", "Write your note", "Your message goes on a card tucked inside the box."],
 ];
 
-/** The real Chique Bags gift box. Shown unless the owner sets their own photo in Admin > Settings. */
-const DEFAULT_IMAGE = "/gifting/gift-box.jpg";
-/** The seed script stores stock placeholder photos under these Cloudinary folders; they count as "not set". */
-const PLACEHOLDER = /chique-bags\/(stock|seed)\//;
-
 export default function GiftSection({ image: custom, fee, full = false }: { image: string; fee: number; full?: boolean }) {
-  const image = custom && !PLACEHOLDER.test(custom) ? custom : DEFAULT_IMAGE;
+  const image = giftBoxPhoto(custom);
   return (
     <section className="bg-blush">
       {/* Kept inside the normal page width, so the photo has a margin on the left instead of running to the screen edge. */}

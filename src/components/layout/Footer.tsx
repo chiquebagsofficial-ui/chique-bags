@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { Instagram } from "@/components/icons";
@@ -10,8 +11,8 @@ export default function Footer({ settings, categories }: { settings: Settings; c
       <div className="bg-ink text-white">
         <div className="wrap grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.2fr]">
           <div>
-            <p className="font-serif text-3xl font-medium uppercase tracking-[0.3em]">Chique</p>
-            <p className="mt-1 text-[0.55rem] font-medium uppercase tracking-[0.62em] text-gold">Bags</p>
+            {/* The logo has black lettering, so on the dark footer it sits on a light panel. */}
+            <span className="inline-block rounded-sm bg-white px-4 py-2"><Image src="/logo.svg" alt="Chique Bags" width={267} height={113} unoptimized className="h-14 w-auto" /></span>
             <p className="mt-6 max-w-xs text-[0.9rem] leading-relaxed text-white/65">
               Handcrafted luxury embellished bags finished with gold hardware and made with care in India.
             </p>

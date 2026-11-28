@@ -336,7 +336,7 @@ export default function CheckoutClient({ user, addresses, gift, onlineAvailable,
               <h2 className="mb-4 flex items-center gap-3 font-serif text-xl font-semibold"><span className="grid h-7 w-7 place-items-center rounded-full bg-ink text-sm text-white">3</span> Gift options</h2>
               <label className={cn("flex cursor-pointer items-start gap-4 rounded-sm border-[1.5px] p-4", giftBox ? "border-ink bg-cream" : "border-[#e3d8c6]")}>
                 <input type="checkbox" className="mt-1 h-4 w-4 accent-[#241f1a]" checked={giftBox} onChange={(e) => setGiftBox(e.target.checked)} />
-                {gift.image && <span className="relative hidden h-20 w-20 shrink-0 overflow-hidden rounded-sm bg-white sm:block"><Image src={gift.image} alt="" fill sizes="80px" className="object-cover" /></span>}
+                {gift.image && <span className="relative hidden h-20 w-20 shrink-0 overflow-hidden rounded-sm bg-white sm:block"><Image src={gift.image} alt="" fill sizes="80px" className="object-cover object-[50%_58%]" /></span>}
                 <span className="text-sm">
                   <span className="flex items-center gap-2 font-semibold"><Gift size={17} /> Add a gift box {gift.fee > 0 ? `for ${formatINR(gift.fee)}` : "(free)"}</span>
                   <span className="text-muted">Your bag arrives in our signature gift box with tissue and ribbon, with a handwritten note card from you.</span>

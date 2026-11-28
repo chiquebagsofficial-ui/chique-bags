@@ -82,10 +82,9 @@ export default function Header({ categories, announcement }: { categories: Cat[]
             </nav>
           </div>
 
-          {/* centre: wordmark */}
-          <Link href="/" className="text-center" aria-label="Chique Bags home">
-            <span className="font-serif text-[1.7rem] font-medium uppercase leading-none tracking-[0.32em] sm:text-[1.95rem]">Chique</span>
-            <span className="mt-1 block text-[0.52rem] font-medium uppercase tracking-[0.62em] text-gold">Bags</span>
+          {/* centre: logo (an SVG, so it stays sharp at any size) */}
+          <Link href="/" className="block" aria-label="Chique Bags home">
+            <Image src="/logo.svg" alt="Chique Bags" width={267} height={113} unoptimized priority className="h-12 w-auto lg:h-[58px]" />
           </Link>
 
           {/* right */}
@@ -114,7 +113,7 @@ export default function Header({ categories, announcement }: { categories: Cat[]
         <div className={`absolute inset-0 bg-black/40 transition-opacity ${menuOpen ? "opacity-100" : "opacity-0"}`} onClick={() => setMenuOpen(false)} />
         <aside className={`absolute inset-y-0 left-0 flex w-[86%] max-w-sm flex-col bg-white transition-transform duration-300 ${menuOpen ? "translate-x-0" : "-translate-x-full"}`}>
           <div className="flex h-[64px] items-center justify-between border-b border-line px-6">
-            <span className="font-serif text-xl uppercase tracking-[0.3em]">Chique</span>
+            <Image src="/logo.svg" alt="Chique Bags" width={267} height={113} unoptimized className="h-11 w-auto" />
             <button aria-label="Close menu" onClick={() => setMenuOpen(false)}><X size={22} strokeWidth={1.5} /></button>
           </div>
           <nav className="flex-1 overflow-y-auto px-6 py-4">
