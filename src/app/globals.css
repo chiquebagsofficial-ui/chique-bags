@@ -220,8 +220,11 @@ body {
 }
 
 @media print {
-  header, footer, nav, .announce { display: none !important; }
+  header, footer, nav, aside, .announce { display: none !important; }
   main { padding: 0 !important; }
+  /* The closed bag drawer, the mobile menu and the WhatsApp button are fixed to the screen. Printed, they repeat on
+     every page and their shadow shows as a grey band down the right edge, so none of them is printed. */
+  .fixed { display: none !important; }
 }
 
 /* Brand loader (admin sign-in and page changes) */
