@@ -52,14 +52,18 @@ export function computeGst(order: Order & { items: OrderItem[] }, settings: Pick
       allocated += share;
       net = g.paise - share;
     }
-    const taxable = Math.round(net / (1 + rate / 100));
+    // The tax of every line is a whole number of paise that splits evenly, so CGST and SGST are always exactly equal
+    // (GST compliance). When the exact split would leave an odd paisa, the taxable value moves by one paisa.
+    const exact = net / (1 + rate / 100);
+    let taxable = Math.round(exact);
+    if ((net - taxable) % 2 !== 0) taxable += exact > taxable ? 1 : -1;
     return { description: g.description, quantity: g.quantity, taxable, tax: net - taxable, total: net };
   });
 
   const taxable = lines.reduce((s, l) => s + l.taxable, 0);
   const totalTax = lines.reduce((s, l) => s + l.tax, 0);
-  const cgst = intraState ? Math.round(totalTax / 2) : 0;
-  const sgst = intraState ? totalTax - cgst : 0;
+  const cgst = intraState ? totalTax / 2 : 0;
+  const sgst = intraState ? totalTax / 2 : 0;
   const igst = intraState ? 0 : totalTax;
   return { lines, rate, intraState, placeOfSupply: addr.state ?? "", taxable, cgst, sgst, igst, total: lines.reduce((s, l) => s + l.total, 0) };
 }

@@ -9,6 +9,9 @@ import { formatDate } from "@/lib/utils";
  * name, address, GSTIN). Prices already include GST: once a GST rate is set in Settings it also splits each line into
  * taxable value and CGST + SGST (customer in the seller's state) or IGST; until then it shows what the customer paid.
  */
+/** Unit of measurement printed beside the quantity (required on a GST invoice): every item is sold by the piece. */
+const UNIT = "Piece (PCS)";
+
 export default function Invoice({
   order,
   settings,
@@ -36,7 +39,7 @@ export default function Invoice({
   const handcrafted = <span className="block text-xs text-muted">Handcrafted</span>;
 
   return (
-    <div className="mx-auto max-w-4xl bg-white p-6 text-sm sm:p-10">
+    <div className="mx-auto max-w-4xl bg-white p-6 text-sm sm:p-10 print:p-0">
       <div className="no-print mb-8 flex justify-end"><PrintButton /></div>
 
       <div className="flex flex-wrap items-start justify-between gap-6 border-b-2 border-ink pb-6">
@@ -68,13 +71,15 @@ export default function Invoice({
         )}
       </div>
 
-      <div className="overflow-x-auto">
-        <table className={`w-full ${taxSplit ? "min-w-[640px]" : "min-w-[480px]"}`}>
+      <div className="overflow-x-auto print:overflow-visible">
+        {/* On screen the table scrolls sideways on a phone; printed, it shrinks to fit the page so no column is cut off. */}
+        <table className={`w-full print:min-w-0 print:text-xs ${taxSplit ? "min-w-[720px]" : "min-w-[540px]"}`}>
           <thead>
             <tr className="border-y border-line text-left">
               <th className={th}>Item</th>
               {hsn && <th className={th}>HSN</th>}
               <th className={`${th} text-center`}>Qty</th>
+              <th className={th}>Unit</th>
               {taxSplit ? (
                 <>
                   <th className={`${th} text-right`}>Taxable value</th>
@@ -89,15 +94,16 @@ export default function Invoice({
           <tbody>
             {taxSplit
               ? g.lines.map((l, i) => {
-                  const c = Math.round(l.tax / 2);
+                  const c = l.tax / 2; // exact: the line's tax is always an even number of paise
                   const gift = l.description === "Gift box and note card";
                   return (
                     <tr key={i} className="border-b border-line">
                       <td className="px-2 py-3">{l.description}{!gift && handcrafted}</td>
                       {hsn && <td className="px-2 py-3 text-muted">{hsn}</td>}
                       <td className="px-2 py-3 text-center">{l.quantity}</td>
+                      <td className="px-2 py-3 text-muted">{UNIT}</td>
                       <td className="px-2 py-3 text-right">{money(l.taxable)}</td>
-                      {g.intraState ? <><td className="px-2 py-3 text-right">{money(c)}</td><td className="px-2 py-3 text-right">{money(l.tax - c)}</td></> : <td className="px-2 py-3 text-right">{money(l.tax)}</td>}
+                      {g.intraState ? <><td className="px-2 py-3 text-right">{money(c)}</td><td className="px-2 py-3 text-right">{money(c)}</td></> : <td className="px-2 py-3 text-right">{money(l.tax)}</td>}
                       <td className="px-2 py-3 text-right font-medium">{gift && l.total === 0 ? "Free" : money(l.total)}</td>
                     </tr>
                   );
@@ -109,6 +115,7 @@ export default function Invoice({
                       <td className="px-2 py-3">{i.name}{i.variantName && <span className="text-muted"> ({i.variantName})</span>}{handcrafted}</td>
                       {hsn && <td className="px-2 py-3 text-muted">{hsn}</td>}
                       <td className="px-2 py-3 text-center">{i.quantity}</td>
+                      <td className="px-2 py-3 text-muted">{UNIT}</td>
                       <td className="px-2 py-3 text-right">{rupees(i.price)}</td>
                       <td className="px-2 py-3 text-right font-medium">{rupees(i.price * i.quantity)}</td>
                     </tr>
@@ -118,6 +125,7 @@ export default function Invoice({
                       <td className="px-2 py-3">Gift box and note card</td>
                       {hsn && <td className="px-2 py-3 text-muted">{hsn}</td>}
                       <td className="px-2 py-3 text-center">1</td>
+                      <td className="px-2 py-3 text-muted">{UNIT}</td>
                       <td className="px-2 py-3 text-right">{order.giftFee > 0 ? rupees(order.giftFee) : "Free"}</td>
                       <td className="px-2 py-3 text-right font-medium">{order.giftFee > 0 ? rupees(order.giftFee) : "Free"}</td>
                     </tr>
