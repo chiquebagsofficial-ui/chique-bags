@@ -30,6 +30,30 @@ function SectionHead({ eyebrow, title }: { eyebrow: string; title: string }) {
   );
 }
 
+const PROMISES = [
+  [Hand, "Handcrafted", "Made in small batches in India"],
+  [Truck, "Free shipping", "On every order, delivered in 8 to 10 days"],
+  [RotateCcw, "Easy exchange", "Report damage within 2 days of delivery"],
+  [ShieldCheck, "Secure payment", "UPI, cards and net banking"],
+] as const;
+
+/** The four promises. On a computer they sit under the banner; on a phone they move to the bottom of the page, below the reels. */
+function Promises({ className }: { className: string }) {
+  return (
+    <section className={className}>
+      <div className="wrap grid grid-cols-2 lg:grid-cols-4">
+        {PROMISES.map(([I, t, s], i) => (
+          <div key={t} className={`flex flex-col items-center px-3 py-7 text-center lg:py-9 ${i % 2 === 1 ? "border-l border-line" : ""} ${i > 1 ? "border-t border-line lg:border-t-0" : ""} ${i > 0 ? "lg:border-l lg:border-line" : ""}`}>
+            <I size={22} strokeWidth={1.2} className="text-gold" />
+            <p className="mt-3 text-[0.72rem] font-medium uppercase tracking-[0.2em]">{t}</p>
+            <p className="mt-1 text-[0.82rem] text-muted">{s}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export default async function HomePage() {
   const [settings, categories, banners, bestsellers, arrivals] = await Promise.all([
     getSettings(),
@@ -53,30 +77,12 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* Promises */}
-      <section className="border-b border-line">
-        <div className="wrap grid grid-cols-2 lg:grid-cols-4">
-          {[
-            [Hand, "Handcrafted", "Made in small batches in India"],
-            [Truck, "Free shipping", "On every order, delivered in 8 to 10 days"],
-            [RotateCcw, "Easy exchange", "Report damage within 2 days of delivery"],
-            [ShieldCheck, "Secure payment", "UPI, cards and net banking"],
-          ].map(([Icon, t, s], i) => {
-            const I = Icon as typeof Hand;
-            return (
-              <div key={t as string} className={`flex flex-col items-center px-3 py-7 text-center lg:py-9 ${i % 2 === 1 ? "border-l border-line" : ""} ${i > 1 ? "border-t border-line lg:border-t-0" : ""} ${i > 0 ? "lg:border-l lg:border-line" : ""}`}>
-                <I size={22} strokeWidth={1.2} className="text-gold" />
-                <p className="mt-3 text-[0.72rem] font-medium uppercase tracking-[0.2em]">{t as string}</p>
-                <p className="mt-1 text-[0.82rem] text-muted">{s as string}</p>
-              </div>
-            );
-          })}
-        </div>
-      </section>
+      {/* Promises (computer: under the banner; phone: at the bottom of the page) */}
+      <Promises className="hidden border-b border-line lg:block" />
 
       {/* Collections */}
       {categories.length > 0 && (
-        <section className="wrap pt-24">
+        <section className="wrap pt-12 sm:pt-16 lg:pt-24">
           <SectionHead eyebrow="The collection" title="Shop by style" />
           <div className={categories.length === 3 ? "grid gap-x-6 gap-y-12 sm:grid-cols-3" : "grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4 lg:gap-x-6"}>
             {categories.map((c) => (
@@ -148,6 +154,9 @@ export default async function HomePage() {
 
       {/* Instagram reels */}
       <ReelsSection />
+
+      {/* Equal space above and below: the footer already leaves 112px under it, so the extra margin pulls that to 56px to match the 56px above. */}
+      <Promises className="-mb-14 mt-14 border-y border-line lg:hidden" />
     </>
   );
 }
