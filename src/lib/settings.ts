@@ -15,12 +15,15 @@ export const DEFAULT_SETTINGS = {
   instagram: "https://www.instagram.com/chiquebagsofficial/",
   address: "India",
   ownerEmail: "",
-  // GST / invoice details
-  legalName: "Chique Bags",
-  gstin: "",
-  gstRate: "18",
+  // GST / invoice details (from the GST registration certificate)
+  legalName: "Chique Bags", // trade name, printed large at the top of invoices
+  taxName: "Priyanka Vohra", // registered (legal) name of the proprietor
+  taxAddress: "Delhi Panipat Expressway, Near Hemant Sales Corporation, Jagjivan Ram Colony, Panipat, Haryana 132103", // principal place of business
+  gstin: "06BMRPV9955R1ZE",
+  // Confirmed by the owner: every product is HSN 4202 at 5% GST (prices already include it).
+  gstRate: "5",
   hsnCode: "4202",
-  businessState: "",
+  businessState: "Haryana",
 };
 
 export type SettingKey = keyof typeof DEFAULT_SETTINGS;
@@ -40,6 +43,8 @@ export type Settings = {
   address: string;
   ownerEmail: string;
   legalName: string;
+  taxName: string;
+  taxAddress: string;
   gstin: string;
   gstRate: number;
   hsnCode: string;
@@ -71,6 +76,8 @@ async function loadSettings(): Promise<Settings> {
     address: raw.address,
     ownerEmail: raw.ownerEmail || process.env.OWNER_EMAIL || "",
     legalName: raw.legalName,
+    taxName: raw.taxName,
+    taxAddress: raw.taxAddress,
     gstin: raw.gstin.trim().toUpperCase(),
     gstRate: Number(raw.gstRate) || 0,
     hsnCode: raw.hsnCode,
@@ -80,7 +87,7 @@ async function loadSettings(): Promise<Settings> {
 
 // Read on every page, changed rarely: keep it for a few minutes instead of asking the database each time.
 // The key carries a version: change it whenever the shape of Settings changes, so entries cached by an older build are never read.
-const cachedSettings = unstable_cache(loadSettings, ["site-settings-v3"], { tags: ["settings"], revalidate: 300 });
+const cachedSettings = unstable_cache(loadSettings, ["site-settings-v4"], { tags: ["settings"], revalidate: 300 });
 export const getSettings = cache(cachedSettings);
 
 export async function saveSettings(values: Partial<Record<SettingKey, string>>) {

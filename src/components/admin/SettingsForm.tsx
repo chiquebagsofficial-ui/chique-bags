@@ -32,9 +32,15 @@ export default function SettingsForm({ initial }: { initial: Settings }) {
         <div className="sm:col-span-2"><label className="label" htmlFor="s-ann">Announcement bar text (leave empty to hide)</label><input id="s-ann" className="input" value={s.announcement} onChange={str("announcement")} /></div>
       </section>
       <section className={sec}>
-        <h2 className="font-serif text-lg font-semibold sm:col-span-2">Invoices</h2>
-        <div className="sm:col-span-2"><label className="label" htmlFor="s-legal">Business name on invoices</label><input id="s-legal" className="input" value={s.legalName} onChange={str("legalName")} /></div>
-        <p className="text-xs text-muted sm:col-span-2">Prices on the website include GST, and invoices show the amount customers paid with no separate tax lines. The address, public email and phone below are printed at the top of each invoice.</p>
+        <h2 className="font-serif text-lg font-semibold sm:col-span-2">GST invoice details</h2>
+        <div><label className="label" htmlFor="s-legal">Trade name (printed at the top)</label><input id="s-legal" className="input" value={s.legalName} onChange={str("legalName")} /></div>
+        <div><label className="label" htmlFor="s-taxname">Registered name (as on the GST certificate)</label><input id="s-taxname" className="input" value={s.taxName} onChange={str("taxName")} /></div>
+        <div className="sm:col-span-2"><label className="label" htmlFor="s-taxaddr">Registered business address (printed on invoices)</label><input id="s-taxaddr" className="input" value={s.taxAddress} onChange={str("taxAddress")} /></div>
+        <div><label className="label" htmlFor="s-gstin">GSTIN</label><input id="s-gstin" className="input uppercase" maxLength={15} placeholder="22AAAAA0000A1Z5" value={s.gstin} onChange={str("gstin")} /></div>
+        <div><label className="label" htmlFor="s-state">Business state</label><input id="s-state" className="input" placeholder="Haryana" value={s.businessState} onChange={str("businessState")} /></div>
+        <div><label className="label" htmlFor="s-hsn">HSN code</label><input id="s-hsn" className="input" placeholder="e.g. 4202" value={s.hsnCode} onChange={str("hsnCode")} /></div>
+        <div><label className="label" htmlFor="s-rate">GST rate (%)</label><input id="s-rate" type="number" min={0} max={40} step="0.5" className="input" value={s.gstRate} onChange={numf("gstRate")} /></div>
+        <p className="text-xs text-muted sm:col-span-2">Prices on the website include GST. Enter the HSN code and GST rate your accountant confirms and invoices will show the taxable value and CGST + SGST (customer in the business state) or IGST (other states). While the rate is 0, invoices show the GSTIN and say prices include GST, with no tax split.</p>
       </section>
       <section className={sec}>
         <h2 className="font-serif text-lg font-semibold sm:col-span-2">Gift box</h2>

@@ -1,4 +1,68 @@
+import type { Order, OrderItem } from "@prisma/client";
 import { prisma } from "@/lib/db";
+import type { Settings } from "@/lib/settings";
+
+// Money here is worked in paise (integers) so the tax columns always add up to the order total.
+
+export interface GstLine {
+  description: string;
+  quantity: number;
+  /** Taxable value in paise (price excluding GST, after the coupon share) */
+  taxable: number;
+  /** Total tax in paise */
+  tax: number;
+  /** Line total in paise (taxable + tax) */
+  total: number;
+}
+
+export interface GstSummary {
+  lines: GstLine[];
+  rate: number;
+  intraState: boolean;
+  placeOfSupply: string;
+  taxable: number;
+  cgst: number;
+  sgst: number;
+  igst: number;
+  total: number;
+}
+
+const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, " ");
+
+/**
+ * Prices on the website already include GST, so the taxable value is carved out of each line:
+ * taxable = line total / (1 + rate). A coupon is shared across the product lines in proportion to their value.
+ * With a rate of 0 nothing is carved out (taxable = line total, tax = 0).
+ */
+export function computeGst(order: Order & { items: OrderItem[] }, settings: Pick<Settings, "gstRate" | "businessState">): GstSummary {
+  const addr = order.shippingAddress as Record<string, string>;
+  const rate = settings.gstRate;
+  const intraState = Boolean(settings.businessState) && norm(addr.state ?? "") === norm(settings.businessState);
+
+  const gross = order.items.map((i) => ({ description: i.name + (i.variantName ? ` (${i.variantName})` : ""), quantity: i.quantity, paise: i.price * i.quantity * 100, gift: false }));
+  if (order.giftFee > 0) gross.push({ description: "Gift box and note card", quantity: 1, paise: order.giftFee * 100, gift: true });
+
+  const productGross = order.items.reduce((s, i) => s + i.price * i.quantity * 100, 0);
+  const discountPaise = order.discount * 100;
+  let allocated = 0;
+  const lines: GstLine[] = gross.map((g, idx) => {
+    let net = g.paise;
+    if (!g.gift && productGross > 0 && discountPaise > 0) {
+      const share = idx === order.items.length - 1 ? discountPaise - allocated : Math.round((discountPaise * g.paise) / productGross);
+      allocated += share;
+      net = g.paise - share;
+    }
+    const taxable = Math.round(net / (1 + rate / 100));
+    return { description: g.description, quantity: g.quantity, taxable, tax: net - taxable, total: net };
+  });
+
+  const taxable = lines.reduce((s, l) => s + l.taxable, 0);
+  const totalTax = lines.reduce((s, l) => s + l.tax, 0);
+  const cgst = intraState ? Math.round(totalTax / 2) : 0;
+  const sgst = intraState ? totalTax - cgst : 0;
+  const igst = intraState ? 0 : totalTax;
+  return { lines, rate, intraState, placeOfSupply: addr.state ?? "", taxable, cgst, sgst, igst, total: lines.reduce((s, l) => s + l.total, 0) };
+}
 
 /** Paise to a rupee string with two decimals, Indian grouping. */
 export const money = (paise: number) => (paise / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
