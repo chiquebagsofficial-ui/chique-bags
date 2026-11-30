@@ -1,3 +1,4 @@
+import { inBackground } from "@/lib/background";
 import { Prisma, type Order, type OrderItem } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { getSettings } from "@/lib/settings";
@@ -446,7 +447,7 @@ export async function cancelOrder(orderId: string, opts: { by: "customer" | "adm
     });
   });
 
-  void sendOrderCancelled(order, refundNote);
+  inBackground(() => sendOrderCancelled(order, refundNote));
   return { ok: true };
 }
 

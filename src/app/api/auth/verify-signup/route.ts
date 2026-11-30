@@ -1,3 +1,4 @@
+import { inBackground } from "@/lib/background";
 import { claimGuestOrders } from "@/lib/order-access";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
@@ -32,6 +33,6 @@ export async function POST(req: Request) {
   });
   await loginCustomer(user.id);
   await claimGuestOrders(user.id, user.email).catch(() => {});
-  void sendWelcome(user.name, user.email);
+  inBackground(() => sendWelcome(user.name, user.email));
   return ok({ ok: true, user: { id: user.id, name: user.name, email: user.email } });
 }

@@ -1,3 +1,4 @@
+import { inBackground } from "@/lib/background";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { adminGuard, fail, ok, parseBody } from "@/lib/api";
@@ -66,11 +67,11 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 
   // Emails go out only when the status actually changes.
   if (status && status !== order.status) {
-    if (status === "SHIPPED") void sendOrderShipped(updated);
-    if (status === "DELIVERED") void sendOrderDelivered(updated);
+    if (status === "SHIPPED") inBackground(() => sendOrderShipped(updated));
+    if (status === "DELIVERED") inBackground(() => sendOrderDelivered(updated));
   } else if (status === "SHIPPED" && (courier !== undefined || trackingUrl !== undefined) && order.status === "SHIPPED") {
     // tracking details were added after shipping: tell the customer
-    if (trackingUrl) void sendOrderShipped(updated);
+    if (trackingUrl) inBackground(() => sendOrderShipped(updated));
   }
   return ok();
 }

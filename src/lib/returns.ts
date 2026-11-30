@@ -1,3 +1,4 @@
+import { inBackground } from "@/lib/background";
 import type { Order, OrderItem, Prisma, ReturnReason, ReturnRequest, ReturnStatus } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { getRazorpay } from "@/lib/razorpay";
@@ -96,7 +97,7 @@ export async function createReturn(input: CreateReturnInput): Promise<ReturnActi
     });
   });
 
-  void sendReturnReceived(order, created, Boolean(input.byAdmin));
+  inBackground(() => sendReturnReceived(order, created, Boolean(input.byAdmin)));
   return { ok: true, data: created };
 }
 
@@ -122,7 +123,7 @@ export async function applyReturnAction(id: string, act: ReturnAction, actorName
       where: { id },
       data: { status, adminNote: note ?? req.adminNote, ...extra, events: { create: { status, note: note ?? null, actor: actorName } } },
     });
-    void sendReturnUpdate(req.order, updated, status, note);
+    inBackground(() => sendReturnUpdate(req.order, updated, status, note));
     return { ok: true as const, data: updated };
   };
 
@@ -206,6 +207,6 @@ async function issueRefund(
     });
   });
 
-  void sendReturnUpdate(order, updated, "REFUNDED", note, amount);
+  inBackground(() => sendReturnUpdate(order, updated, "REFUNDED", note, amount));
   return { ok: true, data: updated };
 }
