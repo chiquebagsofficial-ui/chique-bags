@@ -9,6 +9,9 @@ export const metadata = { title: "Orders" };
 export const dynamic = "force-dynamic";
 const PAGE = 20;
 
+/** The current month in Indian time, as YYYY-MM, for the month picker. */
+const istMonth = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }).slice(0, 7);
+
 export default async function AdminOrders({ searchParams }: { searchParams: Promise<{ q?: string; status?: string; page?: string }> }) {
   const { q = "", status = "", page: p } = await searchParams;
   const page = Math.max(1, Number(p) || 1);
@@ -26,6 +29,11 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
   return (
     <>
       <PageHead title="Orders" subtitle={`${total} order${total === 1 ? "" : "s"}`} />
+      <form action="/admin/orders/bills" className="card mb-5 flex flex-wrap items-end gap-3 p-4">
+        <div><label className="label" htmlFor="bills-month">Bills for accounting</label><input id="bills-month" name="month" type="month" required defaultValue={istMonth()} className="input !w-auto" /></div>
+        <button className="btn btn-line btn-sm">Download all bills of this month</button>
+        <p className="basis-full text-xs text-muted">Every confirmed order of the month (not cancelled, not unpaid) in one file, one invoice per page.</p>
+      </form>
       <div className="mb-5 flex flex-wrap items-center gap-3">
         <form className="min-w-[240px] max-w-sm flex-1"><input name="q" defaultValue={q} placeholder="Search number, name, email, phone" className="input" aria-label="Search orders" />{status && <input type="hidden" name="status" value={status} />}</form>
         <div className="no-scrollbar flex gap-2 overflow-x-auto">

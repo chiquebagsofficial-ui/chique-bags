@@ -17,11 +17,14 @@ export default function Invoice({
   settings,
   invoiceNumber,
   invoiceDate,
+  showPrint = true,
 }: {
   order: Order & { items: OrderItem[] };
   settings: Settings;
   invoiceNumber: string;
   invoiceDate: Date;
+  /** The monthly bundle has one print button for all invoices, so it hides this one. */
+  showPrint?: boolean;
 }) {
   const a = order.shippingAddress as Record<string, string>;
   const g = computeGst(order, settings);
@@ -40,7 +43,7 @@ export default function Invoice({
 
   return (
     <div className="mx-auto max-w-4xl bg-white p-6 text-sm sm:p-10 print:p-0">
-      <div className="no-print mb-8 flex justify-end"><PrintButton /></div>
+      {showPrint && <div className="no-print mb-8 flex justify-end"><PrintButton /></div>}
 
       <div className="flex flex-wrap items-start justify-between gap-6 border-b-2 border-ink pb-6">
         <div>

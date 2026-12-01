@@ -8,7 +8,6 @@ export const dynamic = "force-dynamic";
 export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const denied = await adminGuard();
   if (denied) return denied;
-  refreshStore("banners");
   const { id } = await params;
   const parsed = await parseBody(req, bannerSchema);
   if ("error" in parsed) return parsed.error;
@@ -26,14 +25,15 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
       imageMobile: d.imageMobile || null,
     },
   });
+  refreshStore("banners"); // after the save, so visitors never read the old banners again
   return ok();
 }
 
 export async function DELETE(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const denied = await adminGuard();
   if (denied) return denied;
-  refreshStore("banners");
   const { id } = await params;
   await prisma.banner.delete({ where: { id } }).catch(() => null);
+  refreshStore("banners");
   return ok();
 }

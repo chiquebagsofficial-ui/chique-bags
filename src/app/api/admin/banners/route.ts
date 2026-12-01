@@ -19,9 +19,9 @@ const clean = (d: ReturnType<typeof bannerSchema.parse>) => ({
 export async function POST(req: Request) {
   const denied = await adminGuard();
   if (denied) return denied;
-  refreshStore("banners");
   const parsed = await parseBody(req, bannerSchema);
   if ("error" in parsed) return parsed.error;
   const banner = await prisma.banner.create({ data: clean(parsed.data) });
+  refreshStore("banners");
   return ok({ id: banner.id }, 201);
 }

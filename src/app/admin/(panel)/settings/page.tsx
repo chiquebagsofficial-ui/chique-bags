@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminSettings() {
   return (
     <>
-      <PageHead title="Settings" subtitle="Store details, shipping and payment options" />
+      <PageHead title="Settings" subtitle="Announcement bar and gift box" />
       <SettingsForm initial={await getSettings()} />
     </>
   );
