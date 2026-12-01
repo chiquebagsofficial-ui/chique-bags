@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminOrderDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const order = await prisma.order.findUnique({ where: { id }, include: { items: true, user: { select: { id: true } }, returns: { orderBy: { createdAt: "desc" } } } });
+  const order = await prisma.order.findUnique({ where: { id }, include: { items: { include: { product: { select: { slug: true } } } }, user: { select: { id: true } }, returns: { orderBy: { createdAt: "desc" } } } });
   if (!order) notFound();
   const a = order.shippingAddress as Record<string, string>;
 
@@ -48,8 +48,12 @@ export default async function AdminOrderDetail({ params }: { params: Promise<{ i
             <ul className="divide-y divide-line">
               {order.items.map((i) => (
                 <li key={i.id} className="flex items-center gap-4 py-3 first:pt-0 last:pb-0">
-                  <span className="relative h-16 w-13 shrink-0 overflow-hidden rounded-sm bg-cream" style={{ width: 52 }}>{i.image && <Image src={i.image} alt="" fill sizes="52px" className="object-cover" />}</span>
-                  <div className="flex-1 text-sm"><p className="font-medium">{i.name}</p><p className="text-muted">{i.variantName} × {i.quantity} · {formatINR(i.price)} each</p></div>
+                  {/* The picture and the name open the product's page in the shop, in a new tab. */}
+                  {(() => {
+                    const pic = <span className="relative block h-16 shrink-0 overflow-hidden rounded-sm bg-cream" style={{ width: 52 }}>{i.image && <Image src={i.image} alt={i.name} fill sizes="52px" className="object-cover" />}</span>;
+                    return i.product ? <Link href={`/products/${i.product.slug}`} target="_blank" title="Open this product" className="shrink-0 transition-opacity hover:opacity-80">{pic}</Link> : pic;
+                  })()}
+                  <div className="flex-1 text-sm"><p className="font-medium">{i.product ? <Link href={`/products/${i.product.slug}`} target="_blank" className="hover:text-berry">{i.name}</Link> : i.name}</p><p className="text-muted">{i.variantName} × {i.quantity} · {formatINR(i.price)} each</p></div>
                   <span className="font-semibold">{formatINR(i.price * i.quantity)}</span>
                 </li>
               ))}
