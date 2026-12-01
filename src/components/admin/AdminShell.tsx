@@ -3,13 +3,12 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
-import { Images, LayoutDashboard, LogOut, RotateCcw, Mail, Menu, Package, Settings, ShoppingCart, Tag, Tags, Users, X } from "lucide-react";
+import { LayoutDashboard, LogOut, RotateCcw, Mail, Menu, Package, Settings, ShoppingCart, Tag, Tags, Users, X } from "lucide-react";
 
 const NAV = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/orders", label: "Orders", icon: ShoppingCart },
   { href: "/admin/returns", label: "Returns", icon: RotateCcw },
-  { href: "/admin/banners", label: "Banners", icon: Images },
   { href: "/admin/products", label: "Products", icon: Package },
   { href: "/admin/categories", label: "Categories", icon: Tags },
   { href: "/admin/customers", label: "Customers", icon: Users },
