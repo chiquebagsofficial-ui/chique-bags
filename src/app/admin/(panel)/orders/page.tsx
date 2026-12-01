@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
+import BillsPicker from "@/components/admin/BillsPicker";
 import { PageHead, Pager, Table, Td } from "@/components/admin/ui";
 import StatusBadge from "@/components/store/StatusBadge";
 import { prisma } from "@/lib/db";
@@ -8,9 +9,6 @@ import { formatDate, formatINR, ORDER_STATUS_LABEL } from "@/lib/utils";
 export const metadata = { title: "Orders" };
 export const dynamic = "force-dynamic";
 const PAGE = 20;
-
-/** The current month in Indian time, as YYYY-MM, for the month picker. */
-const istMonth = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }).slice(0, 7);
 
 export default async function AdminOrders({ searchParams }: { searchParams: Promise<{ q?: string; status?: string; page?: string }> }) {
   const { q = "", status = "", page: p } = await searchParams;
@@ -29,11 +27,10 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
   return (
     <>
       <PageHead title="Orders" subtitle={`${total} order${total === 1 ? "" : "s"}`} />
-      <form action="/admin/orders/bills" className="card mb-5 flex flex-wrap items-end gap-3 p-4">
-        <div><label className="label" htmlFor="bills-month">Bills for accounting</label><input id="bills-month" name="month" type="month" required defaultValue={istMonth()} className="input !w-auto" /></div>
-        <button className="btn btn-line btn-sm">Download all bills of this month</button>
-        <p className="basis-full text-xs text-muted">Every confirmed order of the month (not cancelled, not unpaid) in one file, one invoice per page.</p>
-      </form>
+      <details className="mb-5">
+        <summary className="btn btn-line btn-sm inline-flex cursor-pointer list-none">Download bills for accounting</summary>
+        <div className="mt-3"><BillsPicker /></div>
+      </details>
       <div className="mb-5 flex flex-wrap items-center gap-3">
         <form className="min-w-[240px] max-w-sm flex-1"><input name="q" defaultValue={q} placeholder="Search number, name, email, phone" className="input" aria-label="Search orders" />{status && <input type="hidden" name="status" value={status} />}</form>
         <div className="no-scrollbar flex gap-2 overflow-x-auto">
