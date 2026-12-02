@@ -1,8 +1,8 @@
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
 import BillsPicker from "@/components/admin/BillsPicker";
-import { PageHead, Pager, Table, Td } from "@/components/admin/ui";
-import StatusBadge from "@/components/store/StatusBadge";
+import OrdersTable from "@/components/admin/OrdersTable";
+import { PageHead, Pager } from "@/components/admin/ui";
 import { prisma } from "@/lib/db";
 import { formatDate, formatINR, ORDER_STATUS_LABEL } from "@/lib/utils";
 
@@ -40,19 +40,22 @@ export default async function AdminOrders({ searchParams }: { searchParams: Prom
           ))}
         </div>
       </div>
-      <Table head={["Order", "Customer", "Date", "Items", "Payment", "Status", "Total"]} empty={orders.length === 0 ? "No orders found." : undefined}>
-        {orders.map((o) => (
-          <tr key={o.id} className="hover:bg-cream">
-            <Td><Link href={`/admin/orders/${o.id}`} className="font-semibold hover:text-rose">{o.orderNumber}</Link>{o.needsAttention && <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-[0.65rem] font-bold text-amber-800">ATTENTION</span>}</Td>
-            <Td>{o.customerName}<br /><span className="text-xs text-muted">{o.customerEmail || "no email"}</span></Td>
-            <Td className="text-muted">{formatDate(o.createdAt)}</Td>
-            <Td>{o.items.reduce((n, i) => n + i.quantity, 0)}</Td>
-            <Td className="text-xs">{o.paymentStatus.toLowerCase().replace("_", " ")}</Td>
-            <Td><StatusBadge status={o.status} /></Td>
-            <Td className="font-semibold">{formatINR(o.total)}</Td>
-          </tr>
-        ))}
-      </Table>
+      <OrdersTable
+        orders={orders.map((o) => ({
+          id: o.id,
+          orderNumber: o.orderNumber,
+          needsAttention: o.needsAttention,
+          customerName: o.customerName,
+          customerEmail: o.customerEmail ?? "",
+          date: formatDate(o.createdAt),
+          items: o.items.reduce((n, i) => n + i.quantity, 0),
+          payment: o.paymentStatus.toLowerCase().replace("_", " "),
+          status: o.status,
+          total: formatINR(o.total),
+          // Same rule the server applies: confirmed orders, or cash-on-delivery orders not yet confirmed.
+          canPack: o.status === "CONFIRMED" || (o.status === "PENDING" && o.paymentMethod === "COD"),
+        }))}
+      />
       <Pager page={page} pages={Math.ceil(total / PAGE)} base={base.endsWith("?") ? "/admin/orders" : base} />
     </>
   );
