@@ -35,7 +35,7 @@ export default function ProductCard({ product, priority = false, colourId }: { p
   return (
     <article className="group">
       <div className="relative aspect-[3/4] overflow-hidden bg-cream">
-        <Link href={productHref} aria-label={product.name} className="absolute inset-0">
+        <Link prefetch={false} href={productHref} aria-label={product.name} className="absolute inset-0">
           {product.image && (
             <Image
               src={product.image}
@@ -85,7 +85,7 @@ export default function ProductCard({ product, priority = false, colourId }: { p
       </div>
 
       <div className="pt-4 text-center">
-        <Link href={productHref} className="block font-serif text-[1.2rem] leading-snug hover:text-berry sm:text-[1.3rem]">
+        <Link prefetch={false} href={productHref} className="block font-serif text-[1.2rem] leading-snug hover:text-berry sm:text-[1.3rem]">
           {product.name}
         </Link>
         <div className="mt-1.5 flex flex-wrap items-baseline justify-center gap-x-2.5 text-[0.88rem]">

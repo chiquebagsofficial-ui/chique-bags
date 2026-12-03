@@ -24,21 +24,21 @@ export default function Footer({ settings, categories }: { settings: Settings; c
           <div>
             <h3 className="text-[0.68rem] font-medium uppercase tracking-[0.3em] text-gold">Shop</h3>
             <ul className="mt-5 space-y-3">
-              <li><Link href="/shop" className={link}>All bags</Link></li>
-              {categories.map((c) => <li key={c.slug}><Link href={`/shop?category=${c.slug}`} className={link}>{c.name}</Link></li>)}
-              <li><Link href="/shop?sale=1" className={link}>Sale</Link></li>
-              <li><Link href="/gifting" className={link}>Gifting</Link></li>
+              <li><Link prefetch={false} href="/shop" className={link}>All bags</Link></li>
+              {categories.map((c) => <li key={c.slug}><Link prefetch={false} href={`/shop?category=${c.slug}`} className={link}>{c.name}</Link></li>)}
+              <li><Link prefetch={false} href="/shop?sale=1" className={link}>Sale</Link></li>
+              <li><Link prefetch={false} href="/gifting" className={link}>Gifting</Link></li>
             </ul>
           </div>
 
           <div>
             <h3 className="text-[0.68rem] font-medium uppercase tracking-[0.3em] text-gold">Care</h3>
             <ul className="mt-5 space-y-3">
-              <li><Link href="/track" className={link}>Track your order</Link></li>
-              <li><Link href="/shipping" className={link}>Shipping &amp; delivery</Link></li>
-              <li><Link href="/returns" className={link}>Returns &amp; exchange</Link></li>
-              <li><Link href="/terms" className={link}>Terms &amp; conditions</Link></li>
-              <li><Link href="/privacy" className={link}>Privacy policy</Link></li>
+              <li><Link prefetch={false} href="/track" className={link}>Track your order</Link></li>
+              <li><Link prefetch={false} href="/shipping" className={link}>Shipping &amp; delivery</Link></li>
+              <li><Link prefetch={false} href="/returns" className={link}>Returns &amp; exchange</Link></li>
+              <li><Link prefetch={false} href="/terms" className={link}>Terms &amp; conditions</Link></li>
+              <li><Link prefetch={false} href="/privacy" className={link}>Privacy policy</Link></li>
             </ul>
           </div>
 
@@ -48,7 +48,7 @@ export default function Footer({ settings, categories }: { settings: Settings; c
               {settings.contactEmail && <li className="flex items-center gap-2.5"><Mail size={15} /> <a href={`mailto:${settings.contactEmail}`} className="hover:text-white">{settings.contactEmail}</a></li>}
               {settings.contactPhone && <li className="flex items-center gap-2.5"><Phone size={15} /> {settings.contactPhone}</li>}
               {settings.address && <li className="flex items-center gap-2.5"><MapPin size={15} /> {settings.address}</li>}
-              <li><Link href="/contact" className="text-white underline underline-offset-4">Write to us</Link></li>
+              <li><Link prefetch={false} href="/contact" className="text-white underline underline-offset-4">Write to us</Link></li>
             </ul>
           </div>
         </div>

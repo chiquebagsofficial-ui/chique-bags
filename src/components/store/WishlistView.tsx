@@ -30,7 +30,7 @@ export default function WishlistView() {
   return (
     <div className="wrap py-10 lg:py-14">
       <h1 className="h-display text-4xl sm:text-5xl">Your favourites</h1>
-      <p className="mt-2 text-muted">{user ? "Saved to your account, so you'll see them on any device." : <><Link href="/login?next=/wishlist" className="underline">Log in</Link> to keep your favourites across devices.</>}</p>
+      <p className="mt-2 text-muted">{user ? "Saved to your account, so you'll see them on any device." : <><Link prefetch={false} href="/login?next=/wishlist" className="underline">Log in</Link> to keep your favourites across devices.</>}</p>
 
       {visible === undefined ? (
         <div className="mt-10 grid grid-cols-2 gap-6 lg:grid-cols-4">{[0, 1, 2, 3].map((n) => <div key={n} className="aspect-[4/5] animate-pulse rounded-sm bg-cream" />)}</div>
@@ -39,7 +39,7 @@ export default function WishlistView() {
           <Heart size={44} className="mx-auto text-rose-soft" />
           <p className="mt-4 font-serif text-2xl">Nothing saved yet</p>
           <p className="mt-1 text-muted">Tap the heart on any bag to save it here.</p>
-          <Link href="/shop" className="btn btn-dark mt-6">Browse bags</Link>
+          <Link prefetch={false} href="/shop" className="btn btn-dark mt-6">Browse bags</Link>
         </div>
       ) : (
         <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4 lg:gap-x-6">

@@ -58,7 +58,7 @@ export default function Header({ categories, announcement }: { categories: Cat[]
             </button>
             <nav className="hidden items-center gap-9 lg:flex" aria-label="Main">
               <div className="relative" onMouseEnter={() => setShopOpen(true)} onMouseLeave={() => setShopOpen(false)}>
-                <Link href="/shop" className="nav-link inline-flex items-center gap-1.5" data-active={active("/shop") || active("/products")}>
+                <Link prefetch={false} href="/shop" className="nav-link inline-flex items-center gap-1.5" data-active={active("/shop") || active("/products")}>
                   Shop <ChevronDown size={11} />
                 </Link>
                 {shopOpen && (
@@ -71,33 +71,33 @@ export default function Header({ categories, announcement }: { categories: Cat[]
                         ...categories.map((c) => [`/shop?category=${c.slug}`, c.name]),
                         ["/shop?sale=1", "Sale"],
                       ].map(([href, label]) => (
-                        <Link key={href} href={href} className="block px-6 py-2.5 text-[0.8rem] tracking-wide transition hover:bg-blush hover:text-berry">{label}</Link>
+                        <Link prefetch={false} key={href} href={href} className="block px-6 py-2.5 text-[0.8rem] tracking-wide transition hover:bg-blush hover:text-berry">{label}</Link>
                       ))}
                     </div>
                   </div>
                 )}
               </div>
-              <Link href="/gifting" className="nav-link" data-active={active("/gifting")}>Gifting</Link>
-              <Link href="/about" className="nav-link" data-active={active("/about")}>Our story</Link>
+              <Link prefetch={false} href="/gifting" className="nav-link" data-active={active("/gifting")}>Gifting</Link>
+              <Link prefetch={false} href="/about" className="nav-link" data-active={active("/about")}>Our story</Link>
             </nav>
           </div>
 
           {/* centre: logo (an SVG, so it stays sharp at any size) */}
-          <Link href="/" className="block" aria-label="Chique Bags home">
+          <Link prefetch={false} href="/" className="block" aria-label="Chique Bags home">
             <Image src="/logo.svg" alt="Chique Bags" width={267} height={113} unoptimized priority className="h-12 w-auto lg:h-[58px]" />
           </Link>
 
           {/* right */}
           <div className="flex items-center justify-end gap-0.5">
-            <Link href="/contact" className="nav-link mr-5 hidden lg:inline-block" data-active={active("/contact")}>Contact</Link>
+            <Link prefetch={false} href="/contact" className="nav-link mr-5 hidden lg:inline-block" data-active={active("/contact")}>Contact</Link>
             <button className={iconBtn} aria-label="Search" onClick={() => setSearchOpen(true)}>
               <Search size={20} strokeWidth={1.5} />
             </button>
-            <Link href="/wishlist" className={`${iconBtn} hidden sm:grid`} aria-label="Favourites">
+            <Link prefetch={false} href="/wishlist" className={`${iconBtn} hidden sm:grid`} aria-label="Favourites">
               <Heart size={20} strokeWidth={1.5} />
               {wish.ids.length > 0 && <span className="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-berry px-1 text-[0.58rem] font-medium text-white">{wish.ids.length}</span>}
             </Link>
-            <Link href={user ? "/account" : "/login"} className={`${iconBtn} hidden sm:grid`} aria-label={user ? "Your account" : "Log in"}>
+            <Link prefetch={false} href={user ? "/account" : "/login"} className={`${iconBtn} hidden sm:grid`} aria-label={user ? "Your account" : "Log in"}>
               <User size={20} strokeWidth={1.5} />
             </Link>
             <button className={iconBtn} aria-label={`Open bag, ${cart.count} items`} onClick={() => cart.setDrawerOpen(true)}>
@@ -128,13 +128,13 @@ export default function Header({ categories, announcement }: { categories: Cat[]
               ["/contact", "Contact", false],
               ["/track", "Track an order", false],
             ].map(([href, label, sub]) => (
-              <Link key={String(href) + label} href={String(href)} onClick={() => setMenuOpen(false)} className={`block border-b border-line py-4 ${sub ? "pl-5 text-[0.95rem] text-muted" : "font-serif text-[1.35rem]"}`}>
+              <Link prefetch={false} key={String(href) + label} href={String(href)} onClick={() => setMenuOpen(false)} className={`block border-b border-line py-4 ${sub ? "pl-5 text-[0.95rem] text-muted" : "font-serif text-[1.35rem]"}`}>
                 {label}
               </Link>
             ))}
           </nav>
           <div className="border-t border-line p-6">
-            <Link href={user ? "/account" : "/login"} onClick={() => setMenuOpen(false)} className="btn btn-dark btn-block">{user ? `Hi, ${user.name.split(" ")[0]}` : "Log in / Sign up"}</Link>
+            <Link prefetch={false} href={user ? "/account" : "/login"} onClick={() => setMenuOpen(false)} className="btn btn-dark btn-block">{user ? `Hi, ${user.name.split(" ")[0]}` : "Log in / Sign up"}</Link>
           </div>
         </aside>
       </div>
@@ -193,7 +193,7 @@ function SearchOverlay({ onClose, onSubmit }: { onClose: () => void; onSubmit: (
             <ul className="mt-4 max-h-[50vh] overflow-y-auto">
               {results.map((r) => (
                 <li key={r.slug}>
-                  <Link href={`/products/${r.slug}`} className="flex items-center gap-4 p-2 hover:bg-blush">
+                  <Link prefetch={false} href={`/products/${r.slug}`} className="flex items-center gap-4 p-2 hover:bg-blush">
                     <span className="relative h-16 w-12 bg-cream">{r.image && <Image src={r.image} alt="" fill sizes="48px" className="object-cover" />}</span>
                     <span className="flex-1 font-serif text-lg">{r.name}</span>
                     <span className="text-sm">{formatINR(r.price)}</span>

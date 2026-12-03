@@ -42,18 +42,18 @@ export default function CartDrawer() {
                 <ShoppingBag size={40} className="mx-auto text-rose-soft" />
                 <p className="mt-4 font-serif text-xl">Your bag is empty</p>
                 <p className="mt-1 text-sm text-muted">Find something you'll carry everywhere.</p>
-                <Link href="/shop" onClick={() => cart.setDrawerOpen(false)} className="btn btn-dark mt-6">Shop bags</Link>
+                <Link prefetch={false} href="/shop" onClick={() => cart.setDrawerOpen(false)} className="btn btn-dark mt-6">Shop bags</Link>
               </div>
             </div>
           ) : (
             <ul className="divide-y divide-line">
               {cart.items.map((i) => (
                 <li key={i.variantId} className="flex gap-4 py-5">
-                  <Link href={`/products/${i.slug}`} onClick={() => cart.setDrawerOpen(false)} className="relative h-24 w-20 shrink-0 overflow-hidden rounded-sm bg-cream">
+                  <Link prefetch={false} href={`/products/${i.slug}`} onClick={() => cart.setDrawerOpen(false)} className="relative h-24 w-20 shrink-0 overflow-hidden rounded-sm bg-cream">
                     {i.image && <Image src={i.image} alt={nameWithColour(i.name, i.variantName)} fill sizes="80px" className="object-cover" />}
                   </Link>
                   <div className="flex min-w-0 flex-1 flex-col">
-                    <Link href={`/products/${i.slug}`} onClick={() => cart.setDrawerOpen(false)} className="line-clamp-2 text-sm font-medium leading-snug">{nameWithColour(i.name, i.variantName)}</Link>
+                    <Link prefetch={false} href={`/products/${i.slug}`} onClick={() => cart.setDrawerOpen(false)} className="line-clamp-2 text-sm font-medium leading-snug">{nameWithColour(i.name, i.variantName)}</Link>
                     <p className="mt-0.5 text-xs text-muted">{i.variantName}</p>
                     <div className="mt-auto flex items-center justify-between pt-2">
                       <div className="flex items-center rounded-none border border-[#e3d8c6]">
@@ -78,8 +78,8 @@ export default function CartDrawer() {
               <span className="text-lg font-semibold">{formatINR(cart.subtotal)}</span>
             </div>
             <p className="mb-4 mt-1 text-xs text-muted">Free shipping on every order. Taxes included.</p>
-            <Link href="/checkout" onClick={() => cart.setDrawerOpen(false)} className="btn btn-dark btn-block">Checkout</Link>
-            <Link href="/cart" onClick={() => cart.setDrawerOpen(false)} className="mt-3 block text-center text-sm font-medium underline underline-offset-4">View full bag</Link>
+            <Link prefetch={false} href="/checkout" onClick={() => cart.setDrawerOpen(false)} className="btn btn-dark btn-block">Checkout</Link>
+            <Link prefetch={false} href="/cart" onClick={() => cart.setDrawerOpen(false)} className="mt-3 block text-center text-sm font-medium underline underline-offset-4">View full bag</Link>
           </div>
         )}
       </aside>

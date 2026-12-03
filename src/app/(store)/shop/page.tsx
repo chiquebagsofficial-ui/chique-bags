@@ -123,7 +123,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   return (
     <div className="wrap py-10 lg:py-14">
       <nav aria-label="Breadcrumb" className="mb-6 text-xs text-muted">
-        <Link href="/" className="hover:text-rose">Home</Link> / <span className="text-ink">{activeCategory?.name ?? "Shop"}</span>
+        <Link prefetch={false} href="/" className="hover:text-rose">Home</Link> / <span className="text-ink">{activeCategory?.name ?? "Shop"}</span>
       </nav>
       <header className="mb-8">
         <h1 className="h-display text-4xl sm:text-5xl">{q ? `Results for “${q}”` : onSale && !activeCategory ? "Sale" : (activeCategory?.name ?? "All bags")}</h1>
@@ -139,11 +139,11 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
           {applied.length > 0 && (
             <div className="mt-4 flex flex-wrap items-center gap-2">
               {applied.map((a) => (
-                <Link key={a.label} href={a.remove} scroll={false} className="chip !gap-1.5 !py-1.5" aria-label={`Remove filter: ${a.label}`}>
+                <Link prefetch={false} key={a.label} href={a.remove} scroll={false} className="chip !gap-1.5 !py-1.5" aria-label={`Remove filter: ${a.label}`}>
                   {a.label} <X size={13} />
                 </Link>
               ))}
-              <Link href={href({ category: null, min: null, max: null, colour: null, stock: null, sale: null, q: null })} className="text-xs font-medium underline">Clear all</Link>
+              <Link prefetch={false} href={href({ category: null, min: null, max: null, colour: null, stock: null, sale: null, q: null })} className="text-xs font-medium underline">Clear all</Link>
             </div>
           )}
 
@@ -151,7 +151,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
             <div className="py-24 text-center">
               <p className="font-serif text-2xl">No bags match these filters</p>
               <p className="mt-2 text-muted">Try removing a filter or searching for something else.</p>
-              <Link href="/shop" className="btn btn-dark mt-6">Clear filters</Link>
+              <Link prefetch={false} href="/shop" className="btn btn-dark mt-6">Clear filters</Link>
             </div>
           ) : (
             <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-10 xl:grid-cols-3 xl:gap-x-6">
@@ -162,7 +162,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
           {pages > 1 && (
             <nav aria-label="Pagination" className="mt-14 flex flex-wrap justify-center gap-2">
               {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
-                <Link key={n} href={href({ page: n })} className="chip" data-active={n === page} aria-current={n === page ? "page" : undefined}>{n}</Link>
+                <Link prefetch={false} key={n} href={href({ page: n })} className="chip" data-active={n === page} aria-current={n === page ? "page" : undefined}>{n}</Link>
               ))}
             </nav>
           )}

@@ -24,7 +24,7 @@ export default function CartView() {
         <ShoppingBag size={44} className="mx-auto text-rose-soft" />
         <h1 className="h-display mt-5 text-4xl">Your bag is empty</h1>
         <p className="mt-2 text-muted">Looks like you haven't picked your favourite yet.</p>
-        <Link href="/shop" className="btn btn-dark mt-8">Start shopping</Link>
+        <Link prefetch={false} href="/shop" className="btn btn-dark mt-8">Start shopping</Link>
       </div>
     );
   }
@@ -41,13 +41,13 @@ export default function CartView() {
             const problem = error?.variantId === i.variantId;
             return (
               <li key={i.variantId} className="flex gap-5 py-6">
-                <Link href={`/products/${i.slug}`} className="relative h-32 w-24 shrink-0 overflow-hidden rounded-sm bg-cream">
+                <Link prefetch={false} href={`/products/${i.slug}`} className="relative h-32 w-24 shrink-0 overflow-hidden rounded-sm bg-cream">
                   {i.image && <Image src={i.image} alt={nameWithColour(i.name, i.variantName)} fill sizes="96px" className="object-cover" />}
                 </Link>
                 <div className="flex min-w-0 flex-1 flex-col">
                   <div className="flex justify-between gap-3">
                     <div>
-                      <Link href={`/products/${i.slug}`} className="font-medium hover:text-rose">{nameWithColour(i.name, i.variantName)}</Link>
+                      <Link prefetch={false} href={`/products/${i.slug}`} className="font-medium hover:text-rose">{nameWithColour(i.name, i.variantName)}</Link>
                       <p className="mt-0.5 text-sm text-muted">{i.variantName}</p>
                     </div>
                     <button aria-label={`Remove ${nameWithColour(i.name, i.variantName)}`} onClick={() => cart.remove(i.variantId)} className="self-start text-muted hover:text-berry"><Trash2 size={18} /></button>
@@ -76,8 +76,8 @@ export default function CartView() {
           {data ? <PriceSummary p={data} /> : error && !error.variantId ? <p className="text-sm text-berry">{error.message}</p> : <p className="text-sm text-muted">Calculating…</p>}
           {error?.variantId && <p className="rounded-sm bg-blush p-3 text-sm font-medium text-berry">{error.message}</p>}
           <p className="text-xs text-muted">Free shipping on every order. We accept prepaid orders only.</p>
-          <Link href="/checkout" aria-disabled={Boolean(error)} className={`btn btn-dark btn-block ${error ? "pointer-events-none opacity-50" : ""}`}>Proceed to checkout</Link>
-          <Link href="/shop" className="block text-center text-sm font-medium underline underline-offset-4">Continue shopping</Link>
+          <Link prefetch={false} href="/checkout" aria-disabled={Boolean(error)} className={`btn btn-dark btn-block ${error ? "pointer-events-none opacity-50" : ""}`}>Proceed to checkout</Link>
+          <Link prefetch={false} href="/shop" className="block text-center text-sm font-medium underline underline-offset-4">Continue shopping</Link>
         </aside>
       </div>
     </div>

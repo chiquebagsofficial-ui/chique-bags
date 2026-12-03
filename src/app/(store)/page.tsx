@@ -72,7 +72,7 @@ export default async function HomePage() {
           <div className="wrap py-28 text-center">
             <p className="eyebrow">New season collection</p>
             <h1 className="h-display mt-5 text-5xl sm:text-7xl">Carry elegance in <em>every stride</em></h1>
-            <Link href="/shop" className="btn btn-dark mt-10">Shop the collection</Link>
+            <Link prefetch={false} href="/shop" className="btn btn-dark mt-10">Shop the collection</Link>
           </div>
         </section>
       )}
@@ -86,7 +86,7 @@ export default async function HomePage() {
           <SectionHead eyebrow="The collection" title="Shop by style" />
           <div className={categories.length === 3 ? "grid gap-x-6 gap-y-12 sm:grid-cols-3" : "grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4 lg:gap-x-6"}>
             {categories.map((c) => (
-              <Link key={c.id} href={`/shop?category=${c.slug}`} className="group block">
+              <Link prefetch={false} key={c.id} href={`/shop?category=${c.slug}`} className="group block">
                 <div className="relative aspect-[4/5] overflow-hidden bg-cream">
                   {c.image && <Image src={c.image} alt="" fill sizes="(min-width:640px) 33vw, 100vw" className="object-cover transition duration-[1200ms] ease-out group-hover:scale-[1.05]" />}
                 </div>
@@ -108,7 +108,7 @@ export default async function HomePage() {
           <div className="grid grid-cols-2 gap-x-4 gap-y-12 lg:grid-cols-4 lg:gap-x-7">
             {bestsellers.map((p, i) => <ProductCard key={p.id} product={p} priority={i < 2} />)}
           </div>
-          <div className="mt-14 text-center"><Link href="/shop?sort=popular" className="btn btn-line">View all bestsellers</Link></div>
+          <div className="mt-14 text-center"><Link prefetch={false} href="/shop?sort=popular" className="btn btn-line">View all bestsellers</Link></div>
         </section>
       )}
 
@@ -130,7 +130,7 @@ export default async function HomePage() {
             <p className="mt-4 max-w-lg text-[1.02rem] leading-[1.85] text-muted">
               Every bag we curate, every order we pack and every customer we get to know is a part of this journey.
             </p>
-            <Link href="/about" className="btn btn-line mt-9">Read our story</Link>
+            <Link prefetch={false} href="/about" className="btn btn-line mt-9">Read our story</Link>
           </div>
         </div>
       </section>
@@ -148,7 +148,7 @@ export default async function HomePage() {
           <div className="grid grid-cols-2 gap-x-4 gap-y-12 lg:grid-cols-4 lg:gap-x-7">
             {arrivals.map((p) => <ProductCard key={p.id} product={p} />)}
           </div>
-          <div className="mt-14 text-center"><Link href="/shop?sort=newest" className="btn btn-line">Shop new arrivals</Link></div>
+          <div className="mt-14 text-center"><Link prefetch={false} href="/shop?sort=newest" className="btn btn-line">Shop new arrivals</Link></div>
         </section>
       )}
 

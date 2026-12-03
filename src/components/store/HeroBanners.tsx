@@ -97,11 +97,11 @@ export default function HeroBanners({ banners }: { banners: HeroBanner[] }) {
                   <Image src={b.image} alt="" fill priority={i === 0} sizes="100vw" className="object-cover" style={{ objectPosition: b.focus }} />
                 )}
               </div>
-              {picture && (b.ctaHref || "/shop") && <Link href={b.ctaHref || "/shop"} tabIndex={-1} aria-hidden="true" className="absolute inset-0 z-10" />}
+              {picture && (b.ctaHref || "/shop") && <Link prefetch={false} href={b.ctaHref || "/shop"} tabIndex={-1} aria-hidden="true" className="absolute inset-0 z-10" />}
               {picture && (
                 <div className={`absolute left-[5.5%] top-[67%] z-20 hidden gap-3 md:flex ${active ? "hero-copy" : ""}`}>
                   {pictureButtons(b).map((btn, k) => (
-                    <Link key={btn.text} href={btn.href} tabIndex={active ? 0 : -1} className={k === 0 ? "btn btn-dark btn-sm" : "btn btn-line btn-sm"}>{btn.text}</Link>
+                    <Link prefetch={false} key={btn.text} href={btn.href} tabIndex={active ? 0 : -1} className={k === 0 ? "btn btn-dark btn-sm" : "btn btn-line btn-sm"}>{btn.text}</Link>
                   ))}
                 </div>
               )}
@@ -118,8 +118,8 @@ export default function HeroBanners({ banners }: { banners: HeroBanner[] }) {
                   {b.subtitle && <p className={`mt-5 max-w-md text-[0.98rem] leading-relaxed ${light ? "text-white/85" : "text-ink/75"}`}>{b.subtitle}</p>}
                   {(b.ctaText || b.cta2Text) && (
                     <div className="mt-8 flex flex-wrap gap-3">
-                      {b.ctaText && b.ctaHref && <Link href={b.ctaHref} tabIndex={active ? 0 : -1} className={`btn ${light ? "btn-light" : "btn-dark"}`}>{b.ctaText}</Link>}
-                      {b.cta2Text && b.cta2Href && <Link href={b.cta2Href} tabIndex={active ? 0 : -1} className={`btn ${light ? "btn-ghost-light" : "btn-line"}`}>{b.cta2Text}</Link>}
+                      {b.ctaText && b.ctaHref && <Link prefetch={false} href={b.ctaHref} tabIndex={active ? 0 : -1} className={`btn ${light ? "btn-light" : "btn-dark"}`}>{b.ctaText}</Link>}
+                      {b.cta2Text && b.cta2Href && <Link prefetch={false} href={b.cta2Href} tabIndex={active ? 0 : -1} className={`btn ${light ? "btn-ghost-light" : "btn-line"}`}>{b.cta2Text}</Link>}
                     </div>
                   )}
                 </div>
@@ -153,7 +153,7 @@ export default function HeroBanners({ banners }: { banners: HeroBanner[] }) {
     {mobileButtons.length > 0 && (
       <div className="flex justify-center gap-3 bg-cream px-4 py-4 md:hidden">
         {mobileButtons.map((btn, k) => (
-          <Link key={btn.text} href={btn.href} className={k === 0 ? "btn btn-dark btn-sm" : "btn btn-line btn-sm"}>{btn.text}</Link>
+          <Link prefetch={false} key={btn.text} href={btn.href} className={k === 0 ? "btn btn-dark btn-sm" : "btn btn-line btn-sm"}>{btn.text}</Link>
         ))}
       </div>
     )}

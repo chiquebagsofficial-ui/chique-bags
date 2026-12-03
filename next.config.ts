@@ -2,6 +2,12 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   images: {
+    // Photos come from Cloudinary already resized (see the loader), so nothing is converted on Vercel.
+    loader: "custom",
+    loaderFile: "./src/lib/image-loader.ts",
+    // Fewer sizes means fewer different versions of each photo are ever created.
+    deviceSizes: [640, 828, 1080, 1440, 1920],
+    imageSizes: [96, 192, 384],
     remotePatterns: [
       { protocol: "https", hostname: "res.cloudinary.com" },
       { protocol: "https", hostname: "images.unsplash.com" },

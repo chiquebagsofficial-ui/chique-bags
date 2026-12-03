@@ -36,8 +36,8 @@ export default function GiftSection({ image: custom, fee, full = false }: { imag
             ))}
           </ol>
           <div className="mt-9 flex flex-wrap gap-3">
-            <Link href="/shop" className="btn btn-dark">Choose a gift</Link>
-            {!full && <Link href="/gifting" className="btn btn-line">How it works</Link>}
+            <Link prefetch={false} href="/shop" className="btn btn-dark">Choose a gift</Link>
+            {!full && <Link prefetch={false} href="/gifting" className="btn btn-line">How it works</Link>}
           </div>
         </div>
       </div>
