@@ -84,7 +84,7 @@ export default async function AdminOrderDetail({ params }: { params: Promise<{ i
             )}
           </section>
           <OrderDetailsEditor id={order.id} customerName={order.customerName} customerPhone={order.customerPhone} address={{ name: a.name ?? "", phone: a.phone ?? "", line1: a.line1 ?? "", line2: a.line2 ?? "", city: a.city ?? "", state: a.state ?? "", pincode: a.pincode ?? "" }} internalNotes={order.internalNotes ?? ""} />
-          <OrderControls id={order.id} status={order.status} courier={order.courier} trackingUrl={order.trackingUrl} needsAttention={order.needsAttention} awaitingPayment={order.status === "PENDING" && order.paymentMethod === "ONLINE"} />
+          <OrderControls id={order.id} status={order.status} courier={order.courier} trackingNumber={order.trackingNumber} needsAttention={order.needsAttention} awaitingPayment={order.status === "PENDING" && order.paymentMethod === "ONLINE"} />
         </div>
 
         <div className="space-y-6">

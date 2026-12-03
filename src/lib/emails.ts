@@ -110,7 +110,8 @@ export async function sendOrderShipped(order: OrderWithItems) {
       "Your order has shipped",
       p(`Good news, ${e(order.customerName.split(" ")[0])}! Order <strong>${e(order.orderNumber)}</strong> is on its way.`) +
         (order.courier ? p(`Courier: <strong>${e(order.courier)}</strong>`) : "") +
-        (order.trackingUrl ? button(order.trackingUrl, "Track your order") : orderButton(order)) +
+        (order.trackingNumber && !/^https?:\/\//i.test(order.trackingNumber) ? p(`Tracking no.: <strong>${e(order.trackingNumber)}</strong>`) : "") +
+        (order.trackingNumber && /^https?:\/\//i.test(order.trackingNumber) ? button(order.trackingNumber, "Track your order") : orderButton(order)) +
         addressBlock(order)
     ),
   });

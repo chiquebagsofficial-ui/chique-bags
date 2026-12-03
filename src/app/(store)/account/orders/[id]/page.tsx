@@ -16,6 +16,9 @@ import { formatDate, formatINR } from "@/lib/utils";
 export const metadata: Metadata = { title: "Order details", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
+// Older orders stored a tracking link here; newer ones store the courier's tracking number.
+const isLink = (v: string) => /^https?:\/\//i.test(v);
+
 export default async function OrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const user = (await getSessionUser())!;
@@ -40,10 +43,13 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
       </div>
 
       {order.status !== "CANCELLED" && order.status !== "PENDING" && <div className="card mt-6 p-6"><OrderProgress status={order.status} /></div>}
-      {order.status === "SHIPPED" && (order.trackingUrl || order.courier) && (
+      {order.status === "SHIPPED" && (order.trackingNumber || order.courier) && (
         <div className="card mt-4 flex flex-wrap items-center justify-between gap-3 p-5 text-sm">
-          <span>{order.courier ? <>Shipped with <strong>{order.courier}</strong></> : "Your order is on its way"}</span>
-          {order.trackingUrl && <a href={order.trackingUrl} target="_blank" rel="noopener noreferrer" className="btn btn-dark btn-sm">Track shipment</a>}
+          <span>
+            {order.courier ? <>Shipped with <strong>{order.courier}</strong></> : "Your order is on its way"}
+            {order.trackingNumber && !isLink(order.trackingNumber) && <> · Tracking no. <strong className="select-all">{order.trackingNumber}</strong></>}
+          </span>
+          {order.trackingNumber && isLink(order.trackingNumber) && <a href={order.trackingNumber} target="_blank" rel="noopener noreferrer" className="btn btn-dark btn-sm">Track shipment</a>}
         </div>
       )}
 

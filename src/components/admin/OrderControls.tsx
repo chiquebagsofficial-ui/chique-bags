@@ -10,11 +10,11 @@ const FLOW = [
   ["DELIVERED", "Delivered"],
 ] as const;
 
-export default function OrderControls({ id, status, courier, trackingUrl, needsAttention, awaitingPayment }: { id: string; status: string; courier: string | null; trackingUrl: string | null; needsAttention: boolean; awaitingPayment: boolean }) {
+export default function OrderControls({ id, status, courier, trackingNumber, needsAttention, awaitingPayment }: { id: string; status: string; courier: string | null; trackingNumber: string | null; needsAttention: boolean; awaitingPayment: boolean }) {
   const router = useRouter();
   const [next, setNext] = useState(status === "PENDING" ? "CONFIRMED" : status);
   const [c, setC] = useState(courier ?? "");
-  const [t, setT] = useState(trackingUrl ?? "");
+  const [t, setT] = useState(trackingNumber ?? "");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const locked = status === "CANCELLED";
@@ -43,11 +43,11 @@ export default function OrderControls({ id, status, courier, trackingUrl, needsA
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div><label className="label" htmlFor="oc-courier">Courier</label><input id="oc-courier" className="input" placeholder="e.g. Delhivery" value={c} disabled={locked} onChange={(e) => setC(e.target.value)} /></div>
-        <div><label className="label" htmlFor="oc-track">Tracking link</label><input id="oc-track" type="url" className="input" placeholder="https://…" value={t} disabled={locked} onChange={(e) => setT(e.target.value)} /></div>
+        <div><label className="label" htmlFor="oc-track">Tracking no.</label><input id="oc-track" className="input" maxLength={300} placeholder="e.g. 1234567890" value={t} disabled={locked} onChange={(e) => setT(e.target.value)} /></div>
       </div>
       <p className="text-xs text-muted">The customer is emailed automatically when the order is marked Shipped or Delivered.</p>
       <div className="flex flex-wrap gap-3">
-        <button className="btn btn-dark btn-sm" disabled={busy || locked || awaitingPayment} onClick={() => patch({ status: next, courier: c, trackingUrl: t }, "Order updated")}>{busy ? "Saving…" : "Update order"}</button>
+        <button className="btn btn-dark btn-sm" disabled={busy || locked || awaitingPayment} onClick={() => patch({ status: next, courier: c, trackingNumber: t }, "Order updated")}>{busy ? "Saving…" : "Update order"}</button>
         {!locked && status !== "SHIPPED" && status !== "DELIVERED" && (
           <button className="btn btn-line btn-sm !border-berry !text-berry hover:!bg-berry hover:!text-white" disabled={busy} onClick={() => { if (confirm("Cancel this order? Stock is returned and an online payment is refunded.")) patch({ status: "CANCELLED" }, "Order cancelled"); }}>Cancel order</button>
         )}

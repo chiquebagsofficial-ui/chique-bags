@@ -15,7 +15,7 @@ export default function ShippingPage() {
         },
         { heading: "Where we deliver", body: "We deliver to every valid pincode across India, and we check your pincode at checkout. Orders outside India are not available at the moment." },
         { heading: "Shipping charges", body: "Shipping is free on every order, anywhere in India. The price you see at checkout is the price you pay." },
-        { heading: "Tracking", body: "As soon as your order is shipped you'll receive an email with the courier name and a tracking link. You can also see the status of every order in your account: log in and open My orders." },
+        { heading: "Tracking", body: "As soon as your order is shipped you'll receive an email with the courier name and your tracking number. You can also see the status of every order in your account: log in and open My orders." },
         { heading: "Payment", body: "We accept prepaid orders only. Pay securely online by UPI, card, net banking or wallet through Razorpay before your order is packed." },
       ]}
     />

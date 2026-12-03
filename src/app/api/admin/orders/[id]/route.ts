@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 const schema = z.object({
   status: z.enum(["CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED"]).optional(),
   courier: z.string().trim().max(60).nullish(),
-  trackingUrl: z.string().trim().url("Enter a valid tracking link").max(300).nullish().or(z.literal("")),
+  trackingNumber: z.string().trim().max(300).nullish(),
   resolved: z.boolean().optional(), // clear the "needs attention" flag
   customerName: z.string().trim().min(2).max(80).optional(),
   customerPhone: z.string().trim().min(8).max(20).optional(),
@@ -34,7 +34,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   const { id } = await params;
   const parsed = await parseBody(req, schema);
   if ("error" in parsed) return parsed.error;
-  const { status, courier, trackingUrl, resolved, customerName, customerPhone, address, internalNotes } = parsed.data;
+  const { status, courier, trackingNumber, resolved, customerName, customerPhone, address, internalNotes } = parsed.data;
 
   const order = await prisma.order.findUnique({ where: { id } });
   if (!order) return fail("Order not found.", 404);
@@ -54,7 +54,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   if (address) data.shippingAddress = { ...address, line2: address.line2 || "" };
   if (internalNotes !== undefined) data.internalNotes = internalNotes || null;
   if (courier !== undefined) data.courier = courier || null;
-  if (trackingUrl !== undefined) data.trackingUrl = trackingUrl || null;
+  if (trackingNumber !== undefined) data.trackingNumber = trackingNumber || null;
   if (resolved) data.needsAttention = false;
   if (status) {
     data.status = status;
@@ -69,9 +69,9 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   if (status && status !== order.status) {
     if (status === "SHIPPED") inBackground(() => sendOrderShipped(updated));
     if (status === "DELIVERED") inBackground(() => sendOrderDelivered(updated));
-  } else if (status === "SHIPPED" && (courier !== undefined || trackingUrl !== undefined) && order.status === "SHIPPED") {
-    // tracking details were added after shipping: tell the customer
-    if (trackingUrl) inBackground(() => sendOrderShipped(updated));
+  } else if (status === "SHIPPED" && order.status === "SHIPPED" && trackingNumber && trackingNumber !== order.trackingNumber) {
+    // the tracking number was added or corrected after shipping: tell the customer
+    inBackground(() => sendOrderShipped(updated));
   }
   return ok();
 }

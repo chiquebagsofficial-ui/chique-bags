@@ -244,7 +244,7 @@ model Order {
   customerEmail   String
   customerPhone   String
   shippingAddress Json
-  trackingUrl     String?
+  trackingNumber  String?       @map("trackingUrl") // the courier's tracking number; the column keeps its old name so no migration is needed
   courier         String?
   notes           String? // system notes, e.g. "paid after last piece sold - refund needed"
   stockDeducted   Boolean       @default(false)
