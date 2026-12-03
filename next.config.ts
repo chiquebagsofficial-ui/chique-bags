@@ -14,7 +14,10 @@ const nextConfig: NextConfig = {
     ],
   },
   async headers() {
+    // Icons and fixed photos rarely change. Letting browsers keep them for a day stops every page view asking for them again.
+    const keep = [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }];
     return [
+      ...["/favicon.ico", "/icon.png", "/apple-icon.png", "/logo.svg", "/gifting/:path*", "/story/:path*"].map((source) => ({ source, headers: keep })),
       {
         source: "/(.*)",
         headers: [
