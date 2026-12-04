@@ -90,8 +90,9 @@ export default function HeroBanners({ banners }: { banners: HeroBanner[] }) {
               <div className={`absolute inset-0 ${active ? "scale-100" : "scale-[1.04]"} transition-transform duration-[7000ms] ease-out`}>
                 {b.imageMobile ? (
                   <>
-                    <Image src={b.imageMobile} alt="" fill priority={i === 0} sizes="100vw" className="object-cover md:hidden" style={{ objectPosition: b.focus }} />
-                    <Image src={b.image} alt="" fill priority={i === 0} sizes="100vw" className="hidden object-cover md:block" style={{ objectPosition: b.focus }} />
+                    {/* Not "priority": that would download both the phone and the desktop picture on every visit. Lazy loading skips the one that is hidden. */}
+                    <Image src={b.imageMobile} alt="" fill sizes="100vw" className="object-cover md:hidden" style={{ objectPosition: b.focus }} />
+                    <Image src={b.image} alt="" fill sizes="100vw" className="hidden object-cover md:block" style={{ objectPosition: b.focus }} />
                   </>
                 ) : (
                   <Image src={b.image} alt="" fill priority={i === 0} sizes="100vw" className="object-cover" style={{ objectPosition: b.focus }} />

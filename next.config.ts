@@ -6,8 +6,8 @@ const nextConfig: NextConfig = {
     loader: "custom",
     loaderFile: "./src/lib/image-loader.ts",
     // Fewer sizes means fewer different versions of each photo are ever created.
-    deviceSizes: [640, 828, 1080, 1440, 1920],
-    imageSizes: [96, 192, 384],
+    deviceSizes: [480, 640, 828, 1080, 1200, 1440, 1920],
+    imageSizes: [96, 192, 256, 384],
     remotePatterns: [
       { protocol: "https", hostname: "res.cloudinary.com" },
       { protocol: "https", hostname: "images.unsplash.com" },

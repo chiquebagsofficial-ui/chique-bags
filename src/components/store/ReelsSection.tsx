@@ -14,7 +14,9 @@ function ReelCard({ reel }: { reel: Reel }) {
   const [reduceMotion, setReduceMotion] = useState(false);
 
   useEffect(() => {
-    setReduceMotion(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    // People who asked for less motion, or turned on data saver, only get the still picture and no video is downloaded.
+    const saveData = Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
+    setReduceMotion(window.matchMedia("(prefers-reduced-motion: reduce)").matches || saveData);
     const el = box.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
     const io = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: 0.5 });
@@ -24,8 +26,8 @@ function ReelCard({ reel }: { reel: Reel }) {
 
   // Attach the video the first time it is seen; play it while visible and pause it when it scrolls away.
   useEffect(() => {
-    if (visible) setLoaded(true);
-  }, [visible]);
+    if (visible && !reduceMotion) setLoaded(true);
+  }, [visible, reduceMotion]);
 
   useEffect(() => {
     const v = video.current;
