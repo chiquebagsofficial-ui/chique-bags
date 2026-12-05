@@ -35,6 +35,11 @@ export async function sendMail({ to, subject, html, replyTo }: MailInput): Promi
   if (!to || !to.trim()) return false;
   const t = getTransporter();
   if (!t) {
+    // On the live site a missing mail login must be loud: otherwise every email looks sent while nothing leaves the server.
+    if (process.env.NODE_ENV === "production") {
+      console.error("[email] NOT SENT: SMTP_USER and SMTP_PASSWORD are not set on this deployment.", subject, "to", to);
+      return false;
+    }
     const text = html.replace(/<style[\s\S]*?<\/style>/g, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
     console.log(`\n[email:dev] to=${to}\n[email:dev] subject=${subject}\n[email:dev] ${text.slice(0, 600)}\n`);
     return true;
