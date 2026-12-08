@@ -361,8 +361,14 @@ export async function confirmOnlinePayment(orderId: string, razorpayPaymentId: s
   });
 
   if (result.ok && !result.alreadyPaid) {
-    void ensureInvoiceNumber(orderId).catch((e) => console.error("invoice number failed", e));
-    void notifyNewOrder(orderId);
+    // The invoice number is given now, in payment order, and awaited: left running in the background the platform can
+    // freeze it, and the number would then be given later, when someone first opens the bill, out of order.
+    try {
+      await ensureInvoiceNumber(orderId);
+    } catch (e) {
+      console.error("invoice number failed", e);
+    }
+    inBackground(() => notifyNewOrder(orderId));
   }
   return result;
 }
