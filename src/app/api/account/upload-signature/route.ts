@@ -1,6 +1,7 @@
 import { v2 as cloudinary } from "cloudinary";
 import { fail, limit, ok } from "@/lib/api";
 import { getSessionUser } from "@/lib/auth";
+import { RETURN_UPLOAD_TRANSFORMATION } from "@/lib/upload-compress";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +19,7 @@ export async function POST(req: Request) {
 
   const timestamp = Math.round(Date.now() / 1000);
   const folder = "chique-bags/returns";
-  const signature = cloudinary.utils.api_sign_request({ timestamp, folder }, apiSecret);
-  return ok({ cloudName, apiKey, timestamp, folder, signature });
+  const transformation = RETURN_UPLOAD_TRANSFORMATION;
+  const signature = cloudinary.utils.api_sign_request({ timestamp, folder, transformation }, apiSecret);
+  return ok({ cloudName, apiKey, timestamp, folder, transformation, signature });
 }

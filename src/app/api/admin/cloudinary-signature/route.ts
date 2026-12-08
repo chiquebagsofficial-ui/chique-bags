@@ -1,5 +1,6 @@
 import { v2 as cloudinary } from "cloudinary";
 import { adminGuard, fail, ok } from "@/lib/api";
+import { SHOP_UPLOAD_TRANSFORMATION } from "@/lib/upload-compress";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +15,7 @@ export async function POST() {
 
   const timestamp = Math.round(Date.now() / 1000);
   const folder = "chique-bags/products";
-  const signature = cloudinary.utils.api_sign_request({ timestamp, folder }, apiSecret);
-  return ok({ cloudName, apiKey, timestamp, folder, signature });
+  const transformation = SHOP_UPLOAD_TRANSFORMATION;
+  const signature = cloudinary.utils.api_sign_request({ timestamp, folder, transformation }, apiSecret);
+  return ok({ cloudName, apiKey, timestamp, folder, transformation, signature });
 }

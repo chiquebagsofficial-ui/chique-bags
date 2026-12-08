@@ -14,6 +14,7 @@ export async function uploadImages(files: FileList | File[]): Promise<string[]> 
     fd.append("timestamp", String(sig.timestamp));
     fd.append("folder", sig.folder);
     fd.append("signature", sig.signature);
+    if (sig.transformation) fd.append("transformation", sig.transformation);
     const res = await fetch(`https://api.cloudinary.com/v1_1/${sig.cloudName}/image/upload`, { method: "POST", body: fd });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error?.message ?? "Upload failed");
